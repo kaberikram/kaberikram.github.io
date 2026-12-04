@@ -108,7 +108,10 @@ export function createBoard({ world, content }) {
     const shown = opacity > 0.01
     if (shown !== node.shown) {
       node.shown = shown
+      // Out of the tree, not just invisible: a hidden card still costs a style
+      // recalc every frame it is left in the render tree (390 on /sauces/).
       node.el.style.visibility = shown ? '' : 'hidden'
+      node.el.style.display = shown ? '' : 'none'
     }
     if (shown && node.el.lazyCover) {
       node.el.lazyCover()
@@ -312,6 +315,9 @@ export function createBoard({ world, content }) {
           node.el.style.pointerEvents = blocked ? 'none' : ''
         }
         if (!node.isCard) return
+        // A card nobody can see needs no depth work. It is redone on the frame
+        // it appears, because shown flips before look() runs.
+        if (!node.shown) return
         // Looking into the window. The back wall is further away than the
         // opening, so it sits closer to where the eye is pointed (the middle
         // of the screen) than the opening does, and it swings with the lean.
