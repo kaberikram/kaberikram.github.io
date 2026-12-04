@@ -74,8 +74,3 @@ export function answerHtml(text, escapeHtml) {
   }
   return html + escapeHtml(text.slice(at))
 }
-
-// The plain words of an answer, for screen readers and tests.
-export function answerText(text) {
-  return text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1')
-}

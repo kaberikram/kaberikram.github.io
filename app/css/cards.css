@@ -77,6 +77,22 @@ html.is-lean .card-in { --blur: 0px; filter: none; opacity: calc(var(--fore) * (
 html.is-lean .card.is-soft .card-in { filter: none; }
 html.is-lean .card.is-dim .card-in { filter: saturate(0.7); }
 
+/* Far cards (data-lift 0 and 1, held by board.js with a margin so one on the
+   line does not flicker) are drawn the way a phone draws them: no blur, a
+   plainer wash, and no room. The four walls, their 40-times-stretched streaks
+   and the 3D lens are the costly part of a card, and at that distance they
+   read as noise. The picture is shown flat, edge to edge. */
+.card.is-far .pic-side { display: none; }
+.card.is-far .card-pic { perspective: none; }
+.card.is-far .pic-back { transform: none; }
+.card.is-far .card-in,
+.card.is-far.is-soft .card-in {
+  --blur: 0px;
+  filter: none;
+  opacity: calc(var(--fore) * (1 - var(--haze) * 0.8));
+}
+.card.is-far.is-dim .card-in { filter: saturate(0.7); }
+
 /* The picture is a window into a shallow box. --portal (settings) is how deep
    the box is, as the share of the opening the walls take up. --ox and --oy
    (board.js, every frame the view moves) are how far the back wall has slid

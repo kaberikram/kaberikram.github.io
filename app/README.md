@@ -35,7 +35,9 @@ input ──▶ Command ──▶ director ──▶ a pose for every card ─�
 | `js/chat/` | The chat: `script.js` reads chat.md, `match.js` picks the closest topic (shared words, or meaning), `chat.js` loads it and runs the sentence model in `embed-worker.js`. |
 | `js/brain/director.js` | Turns a Command into card poses, a camera move and a URL. The one path for every change. |
 | `js/board/layouts.js` | The arrangements (scatter, grid, timeline, stack, fan). Pure functions. |
-| `js/board/board.js` | One element per card and label, moved by springs. |
+| `js/board/board.js` | An element for each label and each card on the board (a card is built when it first shows and dropped when it is gone), moved by springs. |
+| `js/board/depth.js` | Distance and position rules for a card: nearness fade, depth step, far look, off-screen. Pure functions. |
+| `js/board/engine.js` | Wires camera, board, director and input and the per-frame order. Both pages call it. |
 | `js/board/input.js` | Drag, zoom, click, carry a card, keys. Ends in camera moves and director calls. |
 | `js/core/camera.js` | Camera position and all projection maths. |
 | `js/core/spring.js` | Springs, and the single animation loop that stops when nothing moves. |

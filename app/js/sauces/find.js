@@ -131,8 +131,9 @@ export function combine(sources) {
   return { kinds, works }
 }
 
-// The home board: the newest few of each group.
-export function homeSample(works, kinds, perKind = 4) {
+// The home board: the newest three of each group. Every card on it is a 3D
+// room the browser repaints as the camera moves, so the count is the frame rate.
+export function homeSample(works, kinds, perKind = 3) {
   const ids = []
   for (const kind of kinds) {
     ids.push(...works.filter((w) => w.kind === kind.id).sort((a, b) => a.proud - b.proud).slice(0, perKind).map((w) => w.id))
