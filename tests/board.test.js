@@ -188,9 +188,12 @@ test('command: unknown values are dropped, valid ones kept', () => {
     years: [2024, 2026],
     sort: 'recent',
     limit: 3,
+    query: null,
     focus: 'IH0204',
   })
   assert.deepEqual(sanitizeCommand(null, vocab), { ...HOME, tags: [] })
+  // Free text only means something to content that can search it.
+  assert.equal(sanitizeCommand({ query: 'shaders' }, vocab).query, null)
   assert.equal(sanitizeCommand({ focus: 'IH9999' }, vocab).focus, null)
   assert.equal(sanitizeCommand({ limit: -2 }, vocab).limit, null)
 })

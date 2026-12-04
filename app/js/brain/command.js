@@ -14,6 +14,7 @@ export const HOME = Object.freeze({
   years: null,
   sort: null,
   limit: null,
+  query: null,
   focus: null,
 })
 
@@ -23,6 +24,8 @@ export function vocabOf(content) {
     ids: new Set(content.works.map((work) => work.id)),
     kinds: new Set(content.kinds.map((kind) => kind.id)),
     tags: new Set(content.works.flatMap((work) => work.tags)),
+    // Free-text search, for content that brings its own (the /sauces/ page).
+    search: typeof content.search === 'function',
   }
 }
 
@@ -60,6 +63,11 @@ export function sanitizeCommand(raw, vocab) {
   const limit = Math.round(Number(input.limit))
   if (input.limit != null && Number.isFinite(limit) && limit >= 1 && limit <= 50) next.limit = limit
 
+  if (vocab.search && typeof input.query === 'string') {
+    const query = input.query.replace(/\s+/g, ' ').trim().slice(0, 80)
+    if (query) next.query = query
+  }
+
   if (input.focus === 'first') next.focus = 'first'
   else if (typeof input.focus === 'string' && vocab.ids.has(input.focus)) next.focus = input.focus
 
@@ -67,7 +75,7 @@ export function sanitizeCommand(raw, vocab) {
 }
 
 export function hasFilter(cmd) {
-  return Boolean(cmd.kind || cmd.tags.length || cmd.years || cmd.limit)
+  return Boolean(cmd.kind || cmd.tags.length || cmd.years || cmd.limit || cmd.query)
 }
 
 // True when two Commands show the same cards in the same arrangement.
@@ -76,9 +84,15 @@ export function sameView(a, b) {
   return toHash({ ...a, focus: null }) === toHash({ ...b, focus: null })
 }
 
-// The cards a Command selects, in the order it wants them.
-export function select(works, cmd) {
+// The cards a Command selects, in the order it wants them. `search`, when the
+// content has one, turns the query into ids, best match first.
+export function select(works, cmd, search = null) {
+  let rank = null
+  if (cmd.query && search) {
+    rank = new Map(search(cmd.query).map((id, i) => [id, i]))
+  }
   let list = works.filter((work) => {
+    if (rank && !rank.has(work.id)) return false
     if (cmd.kind && work.kind !== cmd.kind) return false
     for (const tag of cmd.tags) {
       if (!work.tags.includes(tag)) return false
@@ -95,6 +109,8 @@ export function select(works, cmd) {
     list.sort((a, b) => undatedLast(a, b) || b.year - a.year || (b.month || 0) - (a.month || 0) || a.proud - b.proud)
   } else if (cmd.sort === 'oldest') {
     list.sort((a, b) => undatedLast(a, b) || a.year - b.year || (a.month || 0) - (b.month || 0) || a.proud - b.proud)
+  } else if (rank) {
+    list.sort((a, b) => rank.get(a.id) - rank.get(b.id))
   } else {
     list.sort((a, b) => a.proud - b.proud)
   }
@@ -112,6 +128,7 @@ export function toHash(cmd) {
   if (cmd.years) parts.push(`y=${cmd.years[0]}-${cmd.years[1]}`)
   if (cmd.sort) parts.push(`s=${cmd.sort}`)
   if (cmd.limit) parts.push(`n=${cmd.limit}`)
+  if (cmd.query) parts.push(`q=${encodeURIComponent(cmd.query)}`)
   if (cmd.layout !== HOME.layout) parts.push(`l=${cmd.layout}`)
   if (cmd.focus) parts.push(`w=${encodeURIComponent(cmd.focus)}`)
   return parts.length ? `#${parts.join('&')}` : ''
@@ -137,6 +154,7 @@ export function fromHash(hash, vocab) {
     else if (key === 'n') raw.limit = value
     else if (key === 'l') raw.layout = value
     else if (key === 'w') raw.focus = value
+    else if (key === 'q') raw.query = value
   }
   return sanitizeCommand(raw, vocab)
 }

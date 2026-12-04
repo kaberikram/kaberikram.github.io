@@ -4,6 +4,8 @@
 const CONTENT_URL = new URL('../content/content.json', import.meta.url)
 
 export function imgUrl(name) {
+  // A full address (a bookmark's picture on /sauces/) is used as it is.
+  if (/^https?:\/\//.test(name)) return name
   return new URL(`../img/${name}.jpg`, import.meta.url).href
 }
 

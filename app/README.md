@@ -107,6 +107,17 @@ Add `?nomodel` to try it with shared words only.
 `/` asks. Arrows step between cards. Enter focuses the first. Esc steps out. Home or 0
 goes home. 1 to 4 switch arrangement. + and - zoom. D opens the Tune panel.
 
+## Sauces
+
+`/sauces/` is the same board holding bookmarks. `js/sauces/find.js` turns each
+source into cards (`adaptX` for X bookmarks), searches them and writes the
+chat's replies; `js/sauces/bar.js` is its bar; `js/sauces/main.js` boots it.
+The data is `content/sauces/x.json`, made from an X export with
+`node tools/sauces/build.mjs bookmarks.json`; `tools/sauces/review.json` lists
+bookmarks held back and summaries reworded before publishing. To connect
+another source, write an adapter like `adaptX` and add it to `SOURCES` in
+`js/sauces/main.js`.
+
 ## The earlier version
 
 The liquid-glass sphere grid that used to live at `/progress/` is at commit

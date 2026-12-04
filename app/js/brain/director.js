@@ -14,6 +14,12 @@ const FOCUS_STEP = 60
 export function createDirector({ content, board, camera, ticker }) {
   const vocab = vocabOf(content)
   const works = content.works
+  // Content can name the cards the home board shows (the /sauces/ page has
+  // hundreds; home is a sample of each group). The rest wait out of sight
+  // until a search or a filter calls them.
+  const homeIds = Array.isArray(content.home) ? new Set(content.home) : null
+  const homeWorks = homeIds ? works.filter((work) => homeIds.has(work.id)) : works
+  const search = typeof content.search === 'function' ? content.search : null
   const listeners = new Set()
 
   // Screen space the camera keeps clear: the header above, the bar below.
@@ -35,12 +41,12 @@ export function createDirector({ content, board, camera, ticker }) {
   // where the camera has to stand to fit it. Settle the two against each other:
   // lay out, see where the camera lands, lay out again from there.
   function homeBoard(opts) {
-    let out = LAYOUTS.scatter(works, opts)
+    let out = LAYOUTS.scatter(homeWorks, opts)
     for (let i = 0; i < 4; i++) {
       const cam = camera.fit(out.bounds, { inset, pad: 0.92, minScale: homeMinScale(), maxScale: 1.12, zRef: out.bounds.z })
       if (Math.abs(cam.z - (opts.from ?? -800)) < 4) break
       opts = { ...opts, from: cam.z }
-      out = LAYOUTS.scatter(works, opts)
+      out = LAYOUTS.scatter(homeWorks, opts)
     }
     return out
   }
@@ -49,14 +55,27 @@ export function createDirector({ content, board, camera, ticker }) {
     return (narrow() ? 112 : 96) / CARD.w
   }
 
+  // Cards the view leaves out (only when content names a home set) fade
+  // where they are.
+  function hideRest(poses) {
+    if (!homeIds) return poses
+    for (const work of works) {
+      if (poses.has(work.id)) continue
+      const at = board.pose(work.id)
+      poses.set(work.id, { ...at, o: 0, dim: true })
+    }
+    return poses
+  }
+
   function buildView(cmd) {
     const opts = layoutOptions()
-    const selected = select(works, cmd)
+    let selected = select(works, cmd, search)
+    if (!hasFilter(cmd) && homeIds) selected = selected.filter((work) => homeIds.has(work.id))
     const results = selected.map((work) => work.id)
 
     if (!hasFilter(cmd)) {
       const out = cmd.layout === 'scatter' ? homeBoard(opts) : LAYOUTS[cmd.layout](selected, opts)
-      return { poses: out.poses, labels: out.labels, bounds: out.bounds, results }
+      return { poses: hideRest(out.poses), labels: out.labels, bounds: out.bounds, results }
     }
 
     // A filtered view: the matches step forward together, near where they
@@ -64,12 +83,15 @@ export function createDirector({ content, board, camera, ticker }) {
     const home = homeBoard(opts)
     let ox = 0
     let oy = 0
+    let at = 0
     for (const id of results) {
       const pose = home.poses.get(id)
+      if (!pose) continue
       ox += pose.x
       oy += pose.y
+      at += 1
     }
-    const origin = results.length ? { x: ox / results.length, y: oy / results.length } : { x: 0, y: 0 }
+    const origin = at ? { x: ox / at, y: oy / at } : { x: 0, y: 0 }
     const front = cmd.layout === 'scatter'
       ? fan(selected, { ...opts, origin })
       : LAYOUTS[cmd.layout](selected, { ...opts, origin })
@@ -78,7 +100,7 @@ export function createDirector({ content, board, camera, ticker }) {
       poses.set(id, { ...pose, z: pose.z - 700, o: 0.34, dim: true })
     }
     for (const [id, pose] of front.poses) poses.set(id, pose)
-    return { poses, labels: front.labels, bounds: front.bounds, results }
+    return { poses: hideRest(poses), labels: front.labels, bounds: front.bounds, results }
   }
 
   // The focused card stays where it lives and takes one small step toward
@@ -216,6 +238,11 @@ export function createDirector({ content, board, camera, ticker }) {
   // falls back to everything, so the board is never empty.
   function resolve(raw) {
     let cmd = sanitizeCommand(raw, vocab)
+    // A link straight to one card the view does not hold: show it with the
+    // cards related to it (the search answers an id with its neighbours).
+    if (search && typeof cmd.focus === 'string' && cmd.focus !== 'first' && !hasFilter(cmd) && homeIds && !homeIds.has(cmd.focus)) {
+      cmd = sanitizeCommand({ ...cmd, query: cmd.focus }, vocab)
+    }
     let view = buildView(cmd)
     if (!view.results.length) {
       cmd = sanitizeCommand({ layout: cmd.layout }, vocab)
@@ -298,9 +325,12 @@ export function createDirector({ content, board, camera, ticker }) {
       const cam = cmd.focus ? frameCard(poses.get(cmd.focus)) : frameView(view, poses)
       camera.jump(cam)
       const sorted = [...works].sort((a, b) => a.proud - b.proud)
-      const pile = stack(sorted, { seed: SEED, origin: { x: cam.x, y: cam.y } })
+      const pile = stack(sorted.slice(0, 80), { seed: SEED, origin: { x: cam.x, y: cam.y } })
       const start = new Map()
       for (const [id, pose] of pile.poses) start.set(id, { ...pose, o: 0 })
+      for (const work of works) {
+        if (!start.has(work.id)) start.set(work.id, { x: cam.x, y: cam.y, z: -400, r: 0, s: 1, o: 0 })
+      }
       board.jump(start)
       // The pile is not a view, so the first deal is staggered even though the
       // view itself is unchanged: the proudest cards leave the pile first.
@@ -320,7 +350,7 @@ export function createDirector({ content, board, camera, ticker }) {
 
     // Move focus to the nearest card in a direction (arrow keys).
     stepFocus(dx, dy) {
-      const pool = hasFilter(state.command) ? state.results : works.map((work) => work.id)
+      const pool = hasFilter(state.command) ? state.results : homeWorks.map((work) => work.id)
       const from = state.focus ? base.get(state.focus) : camera.target
       let best = null
       let bestCost = Infinity

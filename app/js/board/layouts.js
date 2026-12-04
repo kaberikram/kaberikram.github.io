@@ -397,7 +397,7 @@ export function fan(items, { seed = 7, spread = 1, depth = 1, origin = ZERO, sha
   // A row on a desktop, a column or two on a phone.
   const perRow = shape === 'tall' ? (n <= 3 ? 1 : 2)
     : shape === 'square' ? Math.min(n, 3)
-      : n <= 5 ? n : Math.ceil(n / 2)
+      : n <= 5 ? n : n <= 10 ? Math.ceil(n / 2) : Math.ceil(Math.sqrt(n * 2.2))
   const rows = Math.ceil(n / perRow)
   const stepX = CARD.w * 1.06 + 34 * spread
   const stepY = CARD.h * 1.06 + 38 * spread
