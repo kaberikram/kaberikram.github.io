@@ -42,12 +42,37 @@ function cardElement(work) {
   // shallow box (pic-back), four inner walls run back to it (pic-side), and
   // the walls are painted with the work's own edge pulled out long, the way a lit
   // room spills onto its own walls.
+  // A picture from another site (a bookmark on /sauces/) is only fetched once
+  // its card is first seen, and the card falls back to words if it fails.
+  const remote = Boolean(work.cover) && /^https?:/.test(work.cover)
   const sides = ['t', 'r', 'b', 'l'].map((side) => `<i class="pic-side ${side}">${work.cover ? '<u></u>' : ''}</i>`).join('')
-  const picture = work.cover
-    ? `<div class="card-pic" style="--cover: url('${imgUrl(work.cover)}')">${sides}<div class="pic-back"><img src="${imgUrl(work.cover)}" alt="" draggable="false" decoding="async"></div></div>`
-    : `<div class="card-pic">${sides}<div class="pic-back"><p>${escapeHtml(work.line)}</p></div></div>`
+  const words = `<p>${escapeHtml(work.line)}</p>`
+  const picture = !work.cover
+    ? `<div class="card-pic">${sides}<div class="pic-back">${words}</div></div>`
+    : remote
+      ? `<div class="card-pic">${sides}<div class="pic-back"></div></div>`
+      : `<div class="card-pic" style="--cover: url('${imgUrl(work.cover)}')">${sides}<div class="pic-back"><img src="${imgUrl(work.cover)}" alt="" draggable="false" decoding="async"></div></div>`
   const when = work.when ? `<span>${escapeHtml(work.when)}</span>` : ''
   el.innerHTML = `<div class="card-in">${picture}<div class="card-cap"><b>${escapeHtml(work.title)}</b>${when}</div></div>`
+  if (work.video) el.classList.add('is-video')
+  if (remote) {
+    el.lazyCover = () => {
+      const url = imgUrl(work.cover)
+      const img = new Image()
+      img.alt = ''
+      img.draggable = false
+      img.decoding = 'async'
+      img.referrerPolicy = 'no-referrer'
+      img.onload = () => el.querySelector('.card-pic').style.setProperty('--cover', `url("${url}")`)
+      img.onerror = () => {
+        el.classList.add('is-words')
+        el.querySelectorAll('.pic-side u').forEach((u) => u.remove())
+        el.querySelector('.pic-back').innerHTML = words
+      }
+      img.src = url
+      el.querySelector('.pic-back').append(img)
+    }
+  }
   return el
 }
 
@@ -84,6 +109,10 @@ export function createBoard({ world, content }) {
     if (shown !== node.shown) {
       node.shown = shown
       node.el.style.visibility = shown ? '' : 'hidden'
+    }
+    if (shown && node.el.lazyCover) {
+      node.el.lazyCover()
+      node.el.lazyCover = null
     }
   }
 

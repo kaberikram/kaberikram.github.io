@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" class="sauces">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sauces · Ikram Hakim</title>
+  <meta name="description" content="Sauces: what Ikram Hakim saves from around the web, laid out on an open board. Ask it for a topic.">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="preload" href="../app/fonts/Kertas.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../app/fonts/allo/Allo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../app/css/base.css">
+  <link rel="stylesheet" href="../app/css/cards.css">
+  <link rel="stylesheet" href="../app/css/bar.css">
+  <link rel="stylesheet" href="../app/css/sauces.css">
+  <link rel="preload" href="../app/content/sauces/x.json" as="fetch" crossorigin>
+  <link rel="modulepreload" href="../app/js/sauces/main.js">
+</head>
+<body>
+  <div id="field" aria-hidden="true"></div>
+
+  <main id="stage" aria-label="Saved bookmarks">
+    <div id="world"></div>
+  </main>
+
+  <header class="ui brand"><h1>Ikram Hakim</h1></header>
+  <p class="ui where">sauces · <span id="count">bookmarks</span> I saved</p>
+  <button class="ui" id="sound" type="button" aria-pressed="true" aria-label="Sound on. Turn sound off" title="Sound on">
+    <svg class="on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <svg class="off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+  </button>
+  <nav class="ui" id="nav" aria-label="Elsewhere">
+    <a href="../progress/">my work</a>
+  </nav>
+
+  <div id="bar" class="ui" data-mode="idle" role="search" aria-label="Find a bookmark"></div>
+
+  <div id="fail">
+    <p>The bookmarks didn't load.<br>You can still see <a href="../progress/">my work</a>.</p>
+  </div>
+
+  <noscript>
+    <p style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font:15px/1.6 sans-serif">
+      This board needs JavaScript.
+    </p>
+  </noscript>
+
+  <script type="module" src="../app/js/sauces/main.js"></script>
+  <script type="module" src="../app/js/brand/mark.js"></script>
+</body>
+</html>

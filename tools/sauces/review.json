@@ -1,0 +1,14 @@
+{
+  "_note": "Checked before publishing (2026-12-04). 'hide' keeps a bookmark off /sauces/ (it stays in your own export). 'summary' replaces a summary that mentions something private. Edit and run: node tools/sauces/build.mjs <bookmarks.json>",
+  "hide": {
+    "79": "adult-content video model",
+    "136": "NSFW model checkpoint",
+    "137": "NSFW model checkpoint",
+    "308": "political reply",
+    "183": "hiring post (reads as job hunting)",
+    "221": "hiring post (reads as job hunting)"
+  },
+  "summary": {
+    "7": "OpenAEO: free open-source agent skill to get your site recommended by AI answer engines."
+  }
+}

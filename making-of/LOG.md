@@ -517,3 +517,33 @@ Next morning Ikram set it straight: keep the blue sheet from before, just take t
 Then Ikram tuned it themselves in the lab and sent the settings back: the sheet now rises straight up (direction -90, no fold, no glow), reaches about twice as far (reach 1.21), keeps the stripe colours but as a blended film again (bands off, colour cycles 0.35), and the letters went plain: weight 450 and hand-cut 0, so the name reads clean under the colour. Captures: film-sheet-corner, film-sheet-close-up.
 
 Before merging, Ikram asked for a way to change the colour of the letters. The lab panel now opens with "Letter colour": eight quick swatches (ink, white, and the stripe colours) plus the system colour picker for anything else. The colour is part of the link and of Copy settings, so a pick can be sent back like the rest. The board still uses the usual ink until Ikram picks one. Capture: letter-colour-lab.
+
+## 2026-12-04 · Sauces: the board holds what I save
+
+"yo i wanna add a sub /sauces where we put all my x bookmarks maybe in the
+future we add more stuff to connect ... similar ui etc like /progress!
+including the chatbox thingy but i chat with it to find categories etc oor
+things related to bookmark!!"
+
+A second room at `/sauces/`, built on the same engine as the work board: the
+same windows, springs, camera, Kertas and Allo, Tune panel and sounds. 390 of
+Ikram's X bookmarks became cards (a summary as the title, the post's own
+picture as the window, `@handle` underneath). Home shows the newest four of
+each of the nine piles, with the pile names as labels; the rest wait out of
+sight until asked for.
+
+The chat here is for finding things, not for talking about Ikram. Still no
+model: a pile's name ("shaders", "inspiration", "game dev") brings that whole
+pile forward; any other words search summaries, tags, names and links, and the
+matches step out in rows. "Surprise me" picks one; "More like this" finds its
+neighbours by shared tags and words. A bookmark opens in the bar with the full
+post, its links, and a Copy button for prompts and skills.
+
+Before publishing, the export was checked for anything private: 3 NSFW model
+posts, 1 political reply and 2 hiring posts were held back, and one summary
+that mentioned TIC was reworded (`tools/sauces/review.json`, easy to change).
+More sources can be added later as one adapter each (`app/js/sauces/find.js`).
+
+Pictures come from X's image server, which the cloud sandbox can't reach, so
+these captures show every card's words fallback; on the real site most cards
+show pictures. Captures: `captures/2026-12-04-sauces/`.
