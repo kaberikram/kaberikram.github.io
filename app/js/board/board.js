@@ -9,7 +9,7 @@ export { roughEdge }
 import { imgUrl } from '../content.js'
 import { getSettings } from '../settings.js'
 import { cue } from '../cue.js'
-import { beyondOf, farOffscreen, isFore, liftOf, nearOf } from './depth.js'
+import { beyondOf, farOffscreen, isFar, isFore, liftOf, nearOf } from './depth.js'
 
 // Spring channels of a node.
 const X = 0
@@ -102,6 +102,8 @@ function makeNode(el, work) {
     pending: null,
     delay: 0,
     lift: -1,
+    fore: false,
+    far: false,
     // On the page and not faded out by nearness.
     shown: !work,
     // Drawn with display:none, whether for being unseen or off screen.
@@ -152,6 +154,7 @@ export function createBoard({ world, content }) {
     node.hidden = undefined
     node.lift = -1
     node.fore = false
+    node.far = false
     node.blocked = false
     node.ox = Number.NaN
     node.pic = null
@@ -449,6 +452,11 @@ export function createBoard({ world, content }) {
         if (lift !== node.lift) {
           node.lift = lift
           node.el.dataset.lift = String(lift)
+        }
+        const far = isFar(node.far, lift)
+        if (far !== node.far) {
+          node.far = far
+          node.el.classList.toggle('is-far', far)
         }
         const fore = isFore(beyond)
         if (fore !== node.fore) {

@@ -26,7 +26,7 @@ let director = null
 try {
   const content = await loadContent()
 
-  const { camera, director: made, ticker } = createEngine({ content, stage, world, field: document.getElementById('field') })
+  const { camera, board, director: made, ticker } = createEngine({ content, stage, world, field: document.getElementById('field') })
   director = made
 
   createBar({ content, director, mount: document.getElementById('bar'), chat: await chatLoading })
@@ -50,6 +50,7 @@ try {
   window.__progress = {
     getSettings,
     director,
+    board,
     camera,
     ticker,
     sound,

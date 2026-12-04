@@ -12,6 +12,7 @@ const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
 
 const BASE = process.env.BASE || 'http://localhost:8123/progress/'
+const SAUCES = process.env.SAUCES || new URL('../sauces/', BASE).href
 const failures = []
 let checks = 0
 
@@ -38,7 +39,7 @@ const openSpot = (page, { clear = 48, minY = 80, maxY = Infinity } = {}) => page
 }, { clear, minY, maxY })
 const settled = (page) => page.waitForFunction(() => !window.__progress.ticker.running, null, { timeout: 8000 })
 
-async function open(browser, options = {}, suffix = '') {
+async function open(browser, options = {}, suffix = '', url = BASE) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options })
   const page = await context.newPage()
   const errors = []
@@ -54,7 +55,7 @@ async function open(browser, options = {}, suffix = '') {
       window.__frameCosts.push(performance.now() - start)
     })
   })
-  await page.goto(`${BASE}?fresh${suffix}`, { waitUntil: 'load' })
+  await page.goto(`${url}?fresh${suffix}`, { waitUntil: 'load' })
   await page.waitForFunction(() => window.__progress && window.__progress.ready, null, { timeout: 15000 })
   return { context, page, errors }
 }
@@ -439,17 +440,25 @@ const browser = await chromium.launch()
   check(s.played.filter((n) => n === 'type').length >= 6, 'typing ticks')
   check(s.played.includes('understood'), 'an understood word glints')
   await page.keyboard.press('Enter')
-  await page.waitForTimeout(300)
+  // The chat answers after a short pause, and confirms when it does.
+  await page.waitForFunction(() => window.__progress.sound.played.includes('confirm'), null, { timeout: 5000 }).catch(() => {})
   check((await sound()).played.includes('confirm'), 'Enter confirms')
   await settled(page)
   await page.keyboard.press('Escape')
   await page.keyboard.press('Home')
   await settled(page)
+  // The answer leaves the field in the bar, where '2' would be typed, not a shortcut.
+  await page.evaluate(() => document.activeElement.blur())
 
-  const before = (await sound()).played.filter((n) => n === 'deal').length
+  // Count the cues themselves: the sound engine drops small repeated sounds
+  // when it is busy, which a slow runner makes it.
+  await page.evaluate(() => {
+    window.__deals = 0
+    addEventListener('cue', (e) => { if (e.detail.name === 'deal') window.__deals++ })
+  })
   await page.keyboard.press('2')
   await settled(page)
-  const dealt = (await sound()).played.filter((n) => n === 'deal').length - before
+  const dealt = await page.evaluate(() => window.__deals)
   check(dealt === 19, `rearranging flicks each card once as it sets off (${dealt})`)
 
   await page.click('#sound')
@@ -580,6 +589,98 @@ const browser = await chromium.launch()
   check(!(await state(page)).focus, 'a swipe does not open a card')
   check(errors.length === 0, `no page errors (${errors.slice(0, 2).join(' | ') || 'none'})`)
   await context.close()
+}
+
+// ---- /sauces/ stays light ---------------------------------------------------------
+// 390 bookmarks on the same engine as the 19-work board. The page may only hold
+// what is on the board, and panning it may not cost much more than panning
+// /progress/ does. Speed is judged against /progress/ measured in the same run on
+// the same machine, so a slow runner does not fail it; the limits are generous
+// (the build that lagged measured about 4x on frame time and 5x on restyling).
+{
+  console.log('\nSauces')
+
+  // Drag the board about and scroll in and out, and report how the page coped.
+  async function pan(context, page) {
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Performance.enable')
+    const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]))
+    await page.evaluate(() => {
+      window.__gaps = []
+      let last = performance.now()
+      const tick = (now) => {
+        window.__gaps.push(now - last)
+        last = now
+        window.__probe = requestAnimationFrame(tick)
+      }
+      window.__probe = requestAnimationFrame(tick)
+    })
+    const before = await metrics()
+    const started = Date.now()
+    await page.mouse.move(700, 300)
+    await page.mouse.down()
+    for (let i = 0; i < 120; i++) {
+      const a = (i / 120) * Math.PI * 4
+      await page.mouse.move(700 + Math.sin(a) * 300, 300 + Math.cos(a) * 160)
+      await page.waitForTimeout(16)
+    }
+    await page.mouse.up()
+    for (let i = 0; i < 30; i++) {
+      await page.mouse.wheel(0, i < 15 ? -60 : 60)
+      await page.waitForTimeout(30)
+    }
+    await page.waitForTimeout(400)
+    const seconds = (Date.now() - started) / 1000
+    const after = await metrics()
+    const gaps = await page.evaluate(() => {
+      cancelAnimationFrame(window.__probe)
+      return window.__gaps
+    })
+    return {
+      frameMs: (seconds * 1000) / gaps.length,
+      restyleMsPerSec: ((after.RecalcStyleDuration - before.RecalcStyleDuration) / seconds) * 1000,
+    }
+  }
+
+  const sauces = await open(browser, {}, '', SAUCES)
+  await settled(sauces.page)
+  const held = await sauces.page.evaluate(() => ({
+    bookmarks: window.__progress.board.cards.size,
+    cards: document.querySelectorAll('.card').length,
+    onBoard: [...window.__progress.board.lit].filter((node) => node.isCard).length,
+    nodes: document.getElementsByTagName('*').length,
+  }))
+  check(held.bookmarks > 100, `the board holds many bookmarks (${held.bookmarks})`)
+  check(held.cards === held.onBoard, `the page holds only the cards on the board (${held.cards} elements for ${held.bookmarks} bookmarks)`)
+  check(held.cards <= 40, `home is a small set (${held.cards} cards)`)
+  check(held.nodes <= 1600, `the page stays small (${held.nodes} elements; 5,851 when every card was built)`)
+
+  // A search brings its results onto the board and nothing else; home sends them away again.
+  await sauces.page.evaluate(() => window.__progress.director.apply({ query: 'shader' }))
+  await settled(sauces.page)
+  const found = await sauces.page.evaluate(() => ({
+    cards: document.querySelectorAll('.card').length,
+    onBoard: [...window.__progress.board.lit].filter((node) => node.isCard).length,
+    results: window.__progress.director.getState().results.length,
+  }))
+  check(found.cards === found.onBoard && found.cards >= found.results, `a search holds its ${found.results} results and the cards beside them, no more (${found.cards} elements)`)
+  await sauces.page.evaluate(() => window.__progress.director.home())
+  await settled(sauces.page)
+  check(await sauces.page.evaluate(() => document.querySelectorAll('.card').length) <= 40, 'going home puts the extra cards away')
+  await sauces.page.keyboard.press('Home')
+  await settled(sauces.page)
+
+  const work = await open(browser)
+  await settled(work.page)
+  const reference = await pan(work.context, work.page)
+  const measured = await pan(sauces.context, sauces.page)
+  const ratio = measured.frameMs / reference.frameMs
+  console.log(`        pan, ms per frame: /sauces/ ${measured.frameMs.toFixed(1)}, /progress/ ${reference.frameMs.toFixed(1)}; restyle ms per second: ${measured.restyleMsPerSec.toFixed(0)} and ${reference.restyleMsPerSec.toFixed(0)}`)
+  check(ratio <= 2.2, `panning /sauces/ costs about what /progress/ does (${ratio.toFixed(2)}x the frame time; limit 2.2x)`)
+  check(measured.restyleMsPerSec <= reference.restyleMsPerSec * 3 + 40, 'and restyles no more than a few times as much')
+  check(sauces.errors.length === 0 && work.errors.length === 0, `no page errors (${[...sauces.errors, ...work.errors].slice(0, 2).join(' | ') || 'none'})`)
+  await sauces.context.close()
+  await work.context.close()
 }
 
 await browser.close()

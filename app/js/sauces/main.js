@@ -46,7 +46,7 @@ try {
   const content = await loadSauces()
   document.getElementById('count').textContent = `${content.works.length} bookmarks`
 
-  const { camera, director: made, ticker } = createEngine({ content, stage, world, field: document.getElementById('field') })
+  const { camera, board, director: made, ticker } = createEngine({ content, stage, world, field: document.getElementById('field') })
   director = made
 
   createSaucesBar({ content, director, mount: document.getElementById('bar') })
@@ -70,6 +70,7 @@ try {
   window.__progress = {
     getSettings,
     director,
+    board,
     camera,
     ticker,
     sound,
