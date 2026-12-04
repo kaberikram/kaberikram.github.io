@@ -27,9 +27,9 @@ test('sauces: hidden bookmarks stay out of the published file', () => {
   assert.ok(!data.items.some((b) => /\bTIC\b/.test(b.summary)))
 })
 
-test('sauces: home is a few of each group', () => {
+test('sauces: home is the newest three of each group', () => {
   const home = homeSample(works, kinds)
-  assert.equal(home.length, kinds.length * 4)
+  assert.equal(home.length, kinds.length * 3)
 })
 
 test('sauces: short titles', () => {
