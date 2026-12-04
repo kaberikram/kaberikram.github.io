@@ -4,8 +4,6 @@
 
 import { Springs } from '../core/spring.js'
 import { PIC, clamp, escapeHtml, hashString, roughEdge } from '../util.js'
-
-export { roughEdge }
 import { imgUrl } from '../content.js'
 import { getSettings } from '../settings.js'
 import { cue } from '../cue.js'
