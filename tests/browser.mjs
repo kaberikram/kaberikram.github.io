@@ -408,7 +408,9 @@ const browser = await chromium.launch()
 // ---- sound -------------------------------------------------------------------------
 {
   console.log('\nSound')
-  const { context, page, errors } = await open(browser)
+  // ?nomodel: the chat's sentence model is a 23 MB download. Waiting on it
+  // would make the Enter and rearrange checks depend on the network.
+  const { context, page, errors } = await open(browser, {}, '&nomodel')
   await settled(page)
   const sound = () => page.evaluate(() => ({ state: window.__progress.sound.state, on: window.__progress.sound.on, played: [...window.__progress.sound.played] }))
   let s = await sound()

@@ -65,7 +65,8 @@ export function createEngine({ content, stage, world, field }) {
     let focal = camera.distanceTo(camera.pivot)
     if (!director.getState().focus) {
       let nearest = Infinity
-      for (const node of board.cards.values()) {
+      for (const node of board.lit) {
+        if (!node.isCard) continue
         const d = camera.distanceTo(node.sp.value[2])
         if (d > 200 && d < nearest) nearest = d
       }
@@ -76,6 +77,8 @@ export function createEngine({ content, stage, world, field }) {
       project: (x, y, z) => camera.worldToScreen(x, y, z),
       cx: camera.view.w / 2,
       cy: camera.view.h / 2,
+      w: camera.view.w,
+      h: camera.view.h,
       rx,
       ry,
     })

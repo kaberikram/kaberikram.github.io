@@ -9,6 +9,7 @@ export { roughEdge }
 import { imgUrl } from '../content.js'
 import { getSettings } from '../settings.js'
 import { cue } from '../cue.js'
+import { beyondOf, farOffscreen, isFore, liftOf, nearOf } from './depth.js'
 
 // Spring channels of a node.
 const X = 0
@@ -19,16 +20,20 @@ const S = 4
 const O = 5
 const TX = 6
 const TY = 7
-// A card closer to the eye than NEAR_HIDE is invisible; it fades in over the
-// next NEAR_FADE units.
-const NEAR_HIDE = 110
-const NEAR_FADE = 240
 
 const EPS = [0.05, 0.05, 0.05, 0.01, 0.0008, 0.003, 0.02, 0.02]
 
-function cardElement(work) {
-  const el = document.createElement('article')
-  el.className = `card${work.cover ? '' : ' is-words'}${work.muted ? ' is-muted' : ''}`
+// Below this a card is not on the board at all.
+const GONE = 0.01
+
+// A card's element, built when the card first has something to show and thrown
+// away when it is off the board again. The page holds the cards in view, not
+// every card there is (390 on /sauces/). `failed`: its picture did not load
+// before, so it is drawn as words from the start.
+function cardElement(doc, work, failed, onFail) {
+  const el = doc.createElement('article')
+  const cover = failed ? null : work.cover
+  el.className = `card${cover ? '' : ' is-words'}${work.muted ? ' is-muted' : ''}`
   el.dataset.id = work.id
   el.tabIndex = 0
   el.setAttribute('role', 'button')
@@ -42,87 +47,159 @@ function cardElement(work) {
   // shallow box (pic-back), four inner walls run back to it (pic-side), and
   // the walls are painted with the work's own edge pulled out long, the way a lit
   // room spills onto its own walls.
-  // A picture from another site (a bookmark on /sauces/) is only fetched once
-  // its card is first seen, and the card falls back to words if it fails.
-  const remote = Boolean(work.cover) && /^https?:/.test(work.cover)
-  const sides = ['t', 'r', 'b', 'l'].map((side) => `<i class="pic-side ${side}">${work.cover ? '<u></u>' : ''}</i>`).join('')
+  // A picture from another site (a bookmark on /sauces/) falls back to words
+  // if it fails.
+  const remote = Boolean(cover) && /^https?:/.test(cover)
+  const sides = ['t', 'r', 'b', 'l'].map((side) => `<i class="pic-side ${side}">${cover ? '<u></u>' : ''}</i>`).join('')
   const words = `<p>${escapeHtml(work.line)}</p>`
-  const picture = !work.cover
+  const picture = !cover
     ? `<div class="card-pic">${sides}<div class="pic-back">${words}</div></div>`
     : remote
       ? `<div class="card-pic">${sides}<div class="pic-back"></div></div>`
-      : `<div class="card-pic" style="--cover: url('${imgUrl(work.cover)}')">${sides}<div class="pic-back"><img src="${imgUrl(work.cover)}" alt="" draggable="false" decoding="async"></div></div>`
+      : `<div class="card-pic" style="--cover: url('${imgUrl(cover)}')">${sides}<div class="pic-back"><img src="${imgUrl(cover)}" alt="" draggable="false" decoding="async"></div></div>`
   const when = work.when ? `<span>${escapeHtml(work.when)}</span>` : ''
   el.innerHTML = `<div class="card-in">${picture}<div class="card-cap"><b>${escapeHtml(work.title)}</b>${when}</div></div>`
   if (work.video) el.classList.add('is-video')
   if (remote) {
-    el.lazyCover = () => {
-      const url = imgUrl(work.cover)
-      const img = new Image()
-      img.alt = ''
-      img.draggable = false
-      img.decoding = 'async'
-      img.referrerPolicy = 'no-referrer'
-      img.onload = () => el.querySelector('.card-pic').style.setProperty('--cover', `url("${url}")`)
-      img.onerror = () => {
-        el.classList.add('is-words')
-        el.querySelectorAll('.pic-side u').forEach((u) => u.remove())
-        el.querySelector('.pic-back').innerHTML = words
-      }
-      img.src = url
-      el.querySelector('.pic-back').append(img)
+    const url = imgUrl(cover)
+    const img = doc.createElement('img')
+    img.alt = ''
+    img.draggable = false
+    img.decoding = 'async'
+    img.referrerPolicy = 'no-referrer'
+    img.onload = () => el.querySelector('.card-pic').style.setProperty('--cover', `url("${url}")`)
+    img.onerror = () => {
+      onFail()
+      el.classList.add('is-words')
+      el.querySelectorAll('.pic-side u').forEach((u) => u.remove())
+      el.querySelector('.pic-back').innerHTML = words
     }
+    img.src = url
+    el.querySelector('.pic-back').append(img)
   }
   return el
 }
 
-function labelElement(label) {
-  const el = document.createElement('div')
+function labelElement(doc, label) {
+  const el = doc.createElement('div')
   el.className = 'label'
   el.setAttribute('aria-hidden', 'true')
   el.innerHTML = `<span>${escapeHtml(label.text)}</span>`
   return el
 }
 
-function makeNode(el, isCard) {
+// A card's `el` is null while the card is off the board: nothing on the page
+// stands for it. Labels keep theirs.
+function makeNode(el, work) {
   const sp = new Springs(8, { eps: EPS })
   sp.set(S, 1)
-  return { el, isCard, sp, active: false, pending: null, delay: 0, lift: -1, shown: true, near: 1, blocked: false, ox: 0, oy: 0 }
+  return {
+    work,
+    el,
+    isCard: Boolean(work),
+    sp,
+    active: false,
+    pending: null,
+    delay: 0,
+    lift: -1,
+    // On the page and not faded out by nearness.
+    shown: !work,
+    // Drawn with display:none, whether for being unseen or off screen.
+    hidden: undefined,
+    culled: false,
+    near: 1,
+    blocked: false,
+    ox: 0,
+    oy: 0,
+    flags: { dim: false, soft: false, focus: false },
+    failed: false,
+    rank: 0,
+    seed: work ? hashString(work.id) : 0,
+  }
 }
 
 export function createBoard({ world, content }) {
+  const doc = world.ownerDocument
   const cards = new Map()
   const labels = new Map()
+  // Every node whose pose is on the board (opacity above GONE). Only these are
+  // looked at each frame; a card that is not in here has no element and costs
+  // nothing per frame.
+  const lit = new Set()
+  // Nodes with a spring still moving or a move waiting for its turn.
+  const busy = new Set()
+  // Cards in stacking order, so an element built late goes where it belongs.
+  const stacking = []
 
   for (const work of [...content.works].sort((a, b) => a.proud - b.proud)) {
-    const el = cardElement(work)
-    world.appendChild(el)
-    cards.set(work.id, makeNode(el, true))
+    const node = makeNode(null, work)
+    node.rank = stacking.length
+    stacking.push(node)
+    cards.set(work.id, node)
   }
 
+  let edge = -1
+
+  function mount(node) {
+    const el = cardElement(doc, node.work, node.failed, () => { node.failed = true })
+    node.el = el
+    el.style.setProperty('--rough', roughEdge(node.seed, edge))
+    el.classList.toggle('is-dim', node.flags.dim)
+    el.classList.toggle('is-soft', node.flags.soft)
+    el.classList.toggle('is-focus', node.flags.focus)
+    if (node.active) el.classList.add('is-moving')
+    // Its depth and window are worked out again on its first look().
+    node.hidden = undefined
+    node.lift = -1
+    node.fore = false
+    node.blocked = false
+    node.ox = Number.NaN
+    node.pic = null
+    let next = null
+    for (let i = node.rank + 1; i < stacking.length && !next; i++) next = stacking[i].el
+    world.insertBefore(el, next)
+  }
+
+  function unmount(node) {
+    node.el.remove()
+    node.el = null
+    node.culled = false
+  }
+
+  function paint(node, v, opacity) {
+    const style = node.el.style
+    style.transform = `translate3d(${v[X].toFixed(2)}px,${v[Y].toFixed(2)}px,${v[Z].toFixed(2)}px) rotateX(${v[TX].toFixed(2)}deg) rotateY(${v[TY].toFixed(2)}deg) rotateZ(${v[R].toFixed(3)}deg) scale(${v[S].toFixed(4)})`
+    style.opacity = opacity.toFixed(3)
+  }
+
+  // Put a node's springs on the page. A card nobody can see gets no element,
+  // and one that is only off screen or passed by the camera keeps its element
+  // but is taken out of the render tree and left unpainted until it is back.
   function write(node) {
     const v = node.sp.value
-    node.el.style.transform = `translate3d(${v[X].toFixed(2)}px,${v[Y].toFixed(2)}px,${v[Z].toFixed(2)}px) rotateX(${v[TX].toFixed(2)}deg) rotateY(${v[TY].toFixed(2)}deg) rotateZ(${v[R].toFixed(3)}deg) scale(${v[S].toFixed(4)})`
     const opacity = clamp(v[O], 0, 1) * node.near
-    node.el.style.opacity = opacity.toFixed(3)
-    const shown = opacity > 0.01
-    if (shown !== node.shown) {
-      node.shown = shown
-      // Out of the tree, not just invisible: a hidden card still costs a style
-      // recalc every frame it is left in the render tree (390 on /sauces/).
-      node.el.style.visibility = shown ? '' : 'hidden'
-      node.el.style.display = shown ? '' : 'none'
+    node.shown = opacity > GONE
+    if (v[O] > GONE) lit.add(node)
+    else lit.delete(node)
+    if (node.isCard) {
+      if (node.shown && !node.el) mount(node)
+      else if (!lit.has(node) && node.el) unmount(node)
     }
-    if (shown && node.el.lazyCover) {
-      node.el.lazyCover()
-      node.el.lazyCover = null
+    if (!node.el) return
+    const hidden = !node.shown || node.culled
+    if (hidden !== node.hidden) {
+      node.hidden = hidden
+      node.el.style.visibility = hidden ? 'hidden' : ''
+      node.el.style.display = hidden ? 'none' : ''
     }
+    if (!hidden) paint(node, v, opacity)
   }
 
   function start(node) {
+    busy.add(node)
     if (node.active) return
     node.active = true
-    node.el.classList.add('is-moving')
+    node.el?.classList.add('is-moving')
   }
 
   function aim(node, pose) {
@@ -148,14 +225,23 @@ export function createBoard({ world, content }) {
     sp.set(TY, 0)
     node.pending = null
     node.active = false
-    node.el.classList.remove('is-moving')
+    busy.delete(node)
+    node.el?.classList.remove('is-moving')
     write(node)
   }
 
   function flags(node, pose) {
-    node.el.classList.toggle('is-dim', Boolean(pose.dim))
-    node.el.classList.toggle('is-soft', Boolean(pose.soft))
-    node.el.classList.toggle('is-focus', Boolean(pose.focus))
+    node.flags = { dim: Boolean(pose.dim), soft: Boolean(pose.soft), focus: Boolean(pose.focus) }
+    // The focused card is the one keyboard focus goes to, and an element in
+    // the render tree is the only kind that can take it.
+    if (node.flags.focus && node.culled) {
+      node.culled = false
+      write(node)
+    }
+    if (!node.el) return
+    node.el.classList.toggle('is-dim', node.flags.dim)
+    node.el.classList.toggle('is-soft', node.flags.soft)
+    node.el.classList.toggle('is-focus', node.flags.focus)
   }
 
   function syncSprings() {
@@ -165,13 +251,13 @@ export function createBoard({ world, content }) {
       node.sp.damping = s.cardDamping
     }
   }
-  // Recut every outline when the edge setting changes.
-  let edge = -1
+  // Recut every outline when the edge setting changes. Cards built later are
+  // cut as they are built.
   function syncEdges() {
     const amount = getSettings().edge
     if (amount === edge) return
     edge = amount
-    for (const [id, node] of cards) node.el.style.setProperty('--rough', roughEdge(hashString(id), amount))
+    for (const node of cards.values()) node.el?.style.setProperty('--rough', roughEdge(node.seed, amount))
   }
 
   syncSprings()
@@ -179,6 +265,15 @@ export function createBoard({ world, content }) {
 
   const board = {
     cards,
+
+    lit,
+
+    // How many card elements the page is holding right now.
+    get mounted() {
+      let n = 0
+      for (const node of cards.values()) if (node.el) n++
+      return n
+    },
 
     syncSprings,
 
@@ -212,6 +307,7 @@ export function createBoard({ world, content }) {
           node.pending = pose
           node.delay = delay
           node.order = index
+          busy.add(node)
         } else {
           node.pending = null
           aim(node, pose)
@@ -225,7 +321,7 @@ export function createBoard({ world, content }) {
         wanted.add(label.id)
         let node = labels.get(label.id)
         if (!node) {
-          node = makeNode(labelElement(label), false)
+          node = makeNode(labelElement(doc, label), null)
           world.appendChild(node.el)
           labels.set(label.id, node)
           place(node, { ...label.pose, o: 0 })
@@ -271,14 +367,14 @@ export function createBoard({ world, content }) {
       if (!node) return
       node.sp.to(Z, z)
       node.sp.to(S, s)
-      node.el.classList.add('is-held')
+      node.el?.classList.add('is-held')
       start(node)
     },
 
     drop(id, rest) {
       const node = cards.get(id)
       if (!node) return
-      node.el.classList.remove('is-held')
+      node.el?.classList.remove('is-held')
       node.sp.to(TX, 0)
       node.sp.to(TY, 0)
       aim(node, rest)
@@ -300,32 +396,39 @@ export function createBoard({ world, content }) {
     // Cards near the focal distance are sharp with a full shadow; farther ones
     // take on haze and blur in steps; anything about to hit the eye fades out
     // and stops taking clicks, so it never blocks the view.
+    //
+    // Only nodes on the board are visited. Of those, a card the camera cannot
+    // show (passed, or well off screen) gets no depth or window work.
     look(distanceTo, focal, view) {
       const portal = getSettings().portal
       const update = (node) => {
         const distance = distanceTo(node.sp.value[Z])
-        const near = Math.round(clamp((distance - NEAR_HIDE) / NEAR_FADE, 0, 1) * 20) / 20
+        const near = nearOf(distance)
         if (near !== node.near) {
           node.near = near
           write(node)
         }
+        if (!node.el) return
         const blocked = near < 0.35
         if (blocked !== node.blocked) {
           node.blocked = blocked
           node.el.style.pointerEvents = blocked ? 'none' : ''
         }
-        if (!node.isCard) return
-        // A card nobody can see needs no depth work. It is redone on the frame
-        // it appears, because shown flips before look() runs.
-        if (!node.shown) return
+        if (!node.isCard || !node.shown) return
+        const v = node.sp.value
         // Looking into the window. The back wall is further away than the
         // opening, so it sits closer to where the eye is pointed (the middle
         // of the screen) than the opening does, and it swings with the lean.
         // Held inside the opening so the work is never hidden by a wall.
-        if (view && node.shown) {
-          const v = node.sp.value
+        if (view) {
           const at = view.project(v[X], v[Y], v[Z])
           const size = Math.max(0.05, at.scale * v[S])
+          const culled = !node.flags.focus && farOffscreen(at, size, view)
+          if (culled !== node.culled) {
+            node.culled = culled
+            write(node)
+          }
+          if (culled) return
           const reachX = portal * PIC.w * 0.46
           const reachY = portal * PIC.h * 0.46
           const swing = portal * 9
@@ -341,27 +444,24 @@ export function createBoard({ world, content }) {
             node.pic.style.perspectiveOrigin = `calc(50% + ${ox / lens}px) calc(50% + ${oy / lens}px)`
           }
         }
-        // Octaves beyond (+) or in front of (-) the focal distance.
-        const beyond = Math.log2(Math.max(1, distance) / Math.max(1, focal))
-        const lift = clamp(Math.round(4 - beyond * 3.4), 0, 6)
+        const beyond = beyondOf(distance, focal)
+        const lift = liftOf(beyond)
         if (lift !== node.lift) {
           node.lift = lift
           node.el.dataset.lift = String(lift)
         }
-        // Well in front of what is being looked at: out of focus, see-through.
-        const fore = beyond < -0.7
+        const fore = isFore(beyond)
         if (fore !== node.fore) {
           node.fore = fore
           node.el.classList.toggle('is-fore', fore)
         }
       }
-      for (const node of cards.values()) update(node)
-      for (const node of labels.values()) update(node)
+      for (const node of lit) update(node)
     },
 
     step(dt) {
       let any = false
-      const advance = (node) => {
+      for (const node of busy) {
         if (node.pending) {
           node.delay -= dt
           if (node.delay <= 0) {
@@ -372,18 +472,18 @@ export function createBoard({ world, content }) {
           }
           any = true
         }
-        if (!node.active) return
-        const moving = node.sp.step(dt)
-        write(node)
-        if (moving) {
-          any = true
-        } else {
-          node.active = false
-          node.el.classList.remove('is-moving')
+        if (node.active) {
+          const moving = node.sp.step(dt)
+          write(node)
+          if (moving) {
+            any = true
+          } else {
+            node.active = false
+            node.el?.classList.remove('is-moving')
+          }
         }
+        if (!node.pending && !node.active) busy.delete(node)
       }
-      for (const node of cards.values()) advance(node)
-      for (const node of labels.values()) advance(node)
       return any
     },
   }
