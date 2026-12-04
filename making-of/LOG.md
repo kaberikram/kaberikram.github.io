@@ -547,3 +547,19 @@ More sources can be added later as one adapter each (`app/js/sauces/find.js`).
 Pictures come from X's image server, which the cloud sandbox can't reach, so
 these captures show every card's words fallback; on the real site most cards
 show pictures. Captures: `captures/2026-12-04-sauces/`.
+
+## 2026-12-04 · Sauces gets the board's sentence
+
+Ikram, with a screenshot of /progress: "i think for bookmark the chat and
+feature filter should be like this? like on the progress when i click on some
+project we have a filter out type etc".
+
+The sauces bar now always shows a sentence with blanks to tap, the same paper
+scraps and floating menu as the work board: "Here are my [latest] saves [from
+every pile] [of any type], shown as [a board]." Latest can become
+newest-posted or oldest-posted; the pile is any of the nine; the type is
+prompts, skills or resources; the board can be a grid, a timeline or a stack.
+After a search the sentence also says what it matched, with a blank to clear
+it. If a mix matches nothing (prompts in the Three.js pile), the board shows
+everything and the sentence says so. Suggestions now show once the bar is
+tapped, under the sentence. Captures: `captures/2026-12-04-sauces-sentence/`.

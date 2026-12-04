@@ -56,7 +56,6 @@
   background: rgba(40, 30, 25, 0.04);
   border-radius: 12px;
 }
-.sauces #bar[data-mode="answer"] .sentence .slot { font-size: inherit; }
 
 @media (max-width: 700px) {
   .sauces .where { left: 18px; top: 50px; }

@@ -11,7 +11,7 @@
 // Commands. What to say comes from find.js.
 
 import { hasFilter, toHash } from '../brain/command.js'
-import { escapeHtml } from '../util.js'
+import { escapeHtml, hashString, roughEdge } from '../util.js'
 import { cue } from '../cue.js'
 import { reply } from './find.js'
 
@@ -205,9 +205,17 @@ export function createSaucesBar({ content, director, mount }) {
     if (typing()) ask(input.value)
   })
   input.addEventListener('input', onInput)
-  input.addEventListener('focus', () => mount.classList.add('is-open'))
+  input.addEventListener('focus', () => {
+    mount.classList.add('is-open')
+    render()
+  })
   input.addEventListener('blur', () => {
-    if (!typing()) mount.classList.remove('is-open')
+    // Late, so a tap on a suggestion lands before the suggestions fold away.
+    setTimeout(() => {
+      if (typing() || document.activeElement === input) return
+      mount.classList.remove('is-open')
+      render()
+    }, 180)
   })
   input.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return
@@ -226,26 +234,162 @@ export function createSaucesBar({ content, director, mount }) {
     input.focus()
   })
 
-  // ---- answer: what a filtered board is showing -------------------------------
+  // ---- the sentence: what the board is showing, with blanks to change it ----
+  //
+  // As on the work board: "Here are my [latest] saves [from every pile]
+  // [of any type], shown as [a board]." Each blank is a Kertas word on a
+  // paper scrap; tapping one opens a smooth menu anchored on it.
+
+  const SORTS = [['proud', 'latest'], ['recent', 'newest-posted'], ['oldest', 'oldest-posted']]
+  const LAYOUTS = [['scatter', 'a board'], ['grid', 'a grid'], ['timeline', 'a timeline'], ['stack', 'a stack']]
+  const TYPES = [['prompt', 'prompts'], ['skill', 'skills'], ['resource', 'resources']]
+  const typeTags = new Set(TYPES.map(([tag]) => tag))
+  let openSlot = null
+  let note = null // { text, at }: said once when a pick matched nothing
+
+  const short = (label) => label.split(/[,&]/)[0].trim()
+  const sortText = (c) => (c.sort ? SORTS.find(([v]) => v === c.sort)[1] : c.query ? 'closest' : 'latest')
+  const typeOf = (c) => c.tags.find((t) => typeTags.has(t)) || null
+
+  function slot(name, text) {
+    return `<button type="button" class="slot${openSlot === name ? ' is-open' : ''}" data-slot="${name}" aria-expanded="${openSlot === name}">${escapeHtml(text)}</button>`
+  }
+
+  function optionsFor(name, c) {
+    if (name === 'sort') {
+      const list = SORTS.map(([v, t]) => [v, t, (c.sort || (c.query ? null : 'proud')) === v])
+      return c.query ? [['closest', 'closest', !c.sort], ...list] : list
+    }
+    if (name === 'layout') return LAYOUTS.map(([v, t]) => [v, t, c.layout === v])
+    if (name === 'type') return [['any', 'of any type', !typeOf(c)], ...TYPES.map(([v, t]) => [v, `that are ${t}`, typeOf(c) === v])]
+    if (name === 'query') return [['keep', `“${c.query}”`, true], ['clear', 'anything', false]]
+    return [['any', 'from every pile', !c.kind], ...kinds.map((k) => [k.id, `in ${short(k.label)}`, c.kind === k.id])]
+  }
 
   function renderAnswer(state) {
     const c = state.command
     const n = state.results.length
-    const what = c.query && /^\d+$/.test(c.query)
-      ? `close to “${escapeHtml((content.byId.get(c.query) || {}).title || 'one save')}”`
-      : c.query
-        ? `for “${escapeHtml(c.query)}”`
-        : c.kind
-          ? `in ${escapeHtml(kindById.get(c.kind).label)}`
-          : c.tags.length
-            ? `tagged ${escapeHtml(c.tags.join(', '))}`
-            : 'on the wall'
-    answer.innerHTML = `<p class="sentence">${n} save${n === 1 ? '' : 's'} ${what}. <button type="button" class="slot" data-act="home">show everything</button></p>`
+    const related = c.query && content.byId.has(c.query)
+    const kindText = c.kind ? `in ${short(kindById.get(c.kind).label)}` : 'from every pile'
+    const type = typeOf(c)
+    const about = related
+      ? ` close to “${escapeHtml(content.byId.get(c.query).title)}”`
+      : c.query ? ` matching ${slot('query', `“${c.query}”`)}` : ''
+    const count = hasFilter(c) ? `${n} save${n === 1 ? '' : 's'}` : `${n} of ${works.length} saves`
+    answer.innerHTML = `<p class="sentence">Here are my ${slot('sort', sortText(c))} saves ${slot('kind', kindText)} ${slot('type', type ? `that are ${TYPES.find(([v]) => v === type)[1]}` : 'of any type')}${about}, shown as ${slot('layout', LAYOUTS.find(([v]) => v === c.layout)[1])}. <span class="count">${count}</span></p>${note && note.at === toHash(c) ? `<p class="note">${escapeHtml(note.text)}</p>` : ''}`
+    answer.querySelectorAll('.slot').forEach((el) => cut(el, `${el.dataset.slot}:${el.textContent}`, 1.1))
+    renderMenu()
+  }
+
+  function cut(el, seed, amount) {
+    const w = el.offsetWidth
+    const h = el.offsetHeight
+    if (!w || !h) return
+    el.style.setProperty('--rough', roughEdge(hashString(seed), amount, { w, h }))
+  }
+
+  // The menu floats outside the bar so its rounded edge does not clip it.
+  const menu = document.createElement('div')
+  menu.className = 'slot-menu'
+  menu.setAttribute('role', 'listbox')
+  document.body.append(menu)
+  let menuFollow = 0
+
+  function renderMenu() {
+    const anchor = openSlot && answer.querySelector(`.slot[data-slot="${openSlot}"]`)
+    if (!anchor || !sections.answer.classList.contains('on')) {
+      menu.classList.remove('on')
+      cancelAnimationFrame(menuFollow)
+      return
+    }
+    const options = optionsFor(openSlot, director.getState().command)
+    menu.dataset.for = openSlot
+    menu.innerHTML = options.map(([value, text, on]) => `<button type="button" role="option" aria-selected="${on}" class="opt${on ? ' on' : ''}" data-value="${escapeHtml(value)}">${escapeHtml(text)}</button>`).join('')
+    placeMenu(anchor)
+    menu.classList.add('on')
+    cancelAnimationFrame(menuFollow)
+    const until = performance.now() + 700
+    const follow = () => {
+      const current = openSlot && answer.querySelector(`.slot[data-slot="${openSlot}"]`)
+      if (!current) return
+      placeMenu(current)
+      if (performance.now() < until) menuFollow = requestAnimationFrame(follow)
+    }
+    menuFollow = requestAnimationFrame(follow)
+  }
+
+  function placeMenu(anchor) {
+    const word = anchor.getBoundingClientRect()
+    const current = menu.querySelector('.opt.on') || menu.firstElementChild
+    const width = Math.max(menu.offsetWidth, word.width + 24)
+    const height = menu.offsetHeight
+    const pad = 8
+    let left = word.left + word.width / 2 - width / 2
+    let top = word.top + word.height / 2 - (current.offsetTop + current.offsetHeight / 2)
+    left = Math.min(Math.max(pad, left), innerWidth - width - pad)
+    top = Math.min(Math.max(pad, top), innerHeight - height - pad)
+    menu.style.minWidth = `${Math.round(word.width + 24)}px`
+    menu.style.left = `${Math.round(left)}px`
+    menu.style.top = `${Math.round(top)}px`
+    menu.style.transformOrigin = `${Math.round(word.left + word.width / 2 - left)}px ${Math.round(word.top + word.height / 2 - top)}px`
+  }
+
+  function closeMenu() {
+    if (!openSlot) return false
+    openSlot = null
+    renderAnswer(director.getState())
+    return true
   }
 
   answer.addEventListener('click', (e) => {
-    if (e.target.closest('[data-act="home"]')) director.home()
+    const target = e.target.closest('.slot')
+    if (!target) return
+    openSlot = openSlot === target.dataset.slot ? null : target.dataset.slot
+    cue('shape')
+    renderAnswer(director.getState())
   })
+
+  menu.addEventListener('click', (e) => {
+    const target = e.target.closest('.opt')
+    if (!target) return
+    const c = director.getState().command
+    const next = { ...c, tags: [...c.tags], focus: null }
+    const value = target.dataset.value
+    if (openSlot === 'sort') next.sort = value === 'closest' || (value === 'proud' && !c.query) ? null : value
+    else if (openSlot === 'layout') next.layout = value
+    else if (openSlot === 'type') next.tags = [...next.tags.filter((t) => !typeTags.has(t)), ...(value === 'any' ? [] : [value])]
+    else if (openSlot === 'query') {
+      if (value === 'clear') next.query = null
+    } else if (openSlot === 'kind') {
+      next.kind = value === 'any' ? null : value
+      next.limit = null
+    }
+    openSlot = null
+    menu.classList.remove('on')
+    director.apply(next)
+    // Nothing matched all of it: the board fell back to everything. Say so.
+    const got = director.getState().command
+    if (hasFilter(next) && toHash(got) !== toHash({ ...next, focus: null })) {
+      note = { text: 'Nothing matched all of that, so here is everything.', at: toHash(got) }
+      cue('unsure')
+    } else {
+      note = null
+      cue('confirm')
+    }
+    render()
+  })
+
+  addEventListener('pointerdown', (e) => {
+    if (!openSlot || menu.contains(e.target) || e.target.closest('.slot')) return
+    closeMenu()
+  }, true)
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !openSlot) return
+    e.stopPropagation()
+    e.preventDefault()
+    closeMenu()
+  }, true)
+  addEventListener('resize', () => closeMenu())
 
   // ---- detail: one bookmark ---------------------------------------------------
 
@@ -324,7 +468,9 @@ export function createSaucesBar({ content, director, mount }) {
     const isTyping = typing()
     const isTalk = talking && talk.length > 0
     const hasDetail = !isTalk && !isTyping && Boolean(state.focus)
-    const hasAnswer = !isTalk && !isTyping && !hasDetail && hasFilter(state.command)
+    // The sentence is how the board is filtered, so it is always there
+    // when nothing else is being said.
+    const hasAnswer = !isTalk && !isTyping && !hasDetail
     const mode = isTalk ? 'talk' : isTyping ? 'typing' : hasDetail ? 'detail' : hasAnswer ? 'answer' : 'idle'
 
     if (isTalk || talkLog.firstChild) renderTalk()
@@ -337,8 +483,14 @@ export function createSaucesBar({ content, director, mount }) {
     if (hasDetail) renderWork(state)
     show('detail', hasDetail)
     show('answer', hasAnswer)
+    if (!hasAnswer && openSlot) {
+      openSlot = null
+      renderMenu()
+    }
     show('plan', isTyping)
-    show('chips', mode === 'idle' || (isTalk && !isTyping && chipsShown !== ''))
+    // Things to ask show while the bar is open, under the sentence.
+    const open = mount.classList.contains('is-open')
+    show('chips', (mode === 'answer' && open) || (isTalk && !isTyping && chipsShown !== ''))
     if (lastMode && mode !== lastMode && mode !== 'typing' && lastMode !== 'typing' && mode !== 'talk' && lastMode !== 'talk') cue('shape')
     lastMode = mode
     mount.dataset.mode = mode
