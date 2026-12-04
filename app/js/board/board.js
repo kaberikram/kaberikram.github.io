@@ -1,6 +1,8 @@
-// The board: one DOM element per card and per label, each driven by springs.
-// It knows nothing about what should be shown. The director hands it a pose
-// for every card and it moves them there.
+// The board: a DOM element per label and, for each card that is on the board, one
+// per card, each driven by springs. A card has no element before it first shows
+// and none after it is gone, so the page holds what is in view. It knows nothing
+// about what should be shown. The director hands it a pose for every card and it
+// moves them there.
 
 import { Springs } from '../core/spring.js'
 import { PIC, clamp, escapeHtml, hashString, roughEdge } from '../util.js'
