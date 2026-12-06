@@ -774,7 +774,14 @@ async function initLens(){try{
     const bytes=Uint8Array.from(atob(window.GLASSEN_WASM),c=>c.charCodeAt(0));await Glassen.initGlass(bytes);
     const circle=await Glassen.createMaskShape({resolution:512,draw(pen,size){pen.beginPath();pen.arc(size/2,size/2,size*(R-1)/SLOT,0,Math.PI*2);pen.fill()}});
     gslot.setPointerCapture=()=>{};gslot.releasePointerCapture=()=>{};gslot.hasPointerCapture=()=>false;
-    glassMount=await Glassen.createGlass(gslot.querySelector('canvas'),{source:lensSource,shape:circle,appearance:'light',refraction:85,dispersion:2.5,shadow:.5,highlights:1.15});
+    // Freeze glassen's idle orb morph (it breathes the glass scale ~every 3s). A
+    // rest lens must stay a steady circle; there is no public 'idle:false' flag,
+    // so we report reduced-motion to glassen only, then restore matchMedia.
+    const _mm=window.matchMedia.bind(window);
+    const quiet={matches:true,media:'(prefers-reduced-motion: reduce)',addEventListener(){},removeEventListener(){},addListener(){},removeListener(){},dispatchEvent(){return false},onchange:null};
+    window.matchMedia=q=>String(q).includes('prefers-reduced-motion')?quiet:_mm(q);
+    try{glassMount=await Glassen.createGlass(gslot.querySelector('canvas'),{source:lensSource,shape:circle,appearance:'light',refraction:85,dispersion:2.5,shadow:.5,highlights:1.15});}
+    finally{window.matchMedia=_mm}
   }catch(err){console.warn('[lens] glassen unavailable, using 2D fallback:',err.message);
     gslot.classList.add('fallback');fallbackCv=gslot.querySelector('canvas');}}
 
@@ -800,7 +807,7 @@ function frame(now){
   const tgt=(mx==null)?rest():{x:mx,y:my};const k=mx==null?.06:.2;lx+=(tgt.x-lx)*k;ly+=(tgt.y-ly)*k;
   mag.style.transform=`translate3d(${lx.toFixed(2)}px,${ly.toFixed(2)}px,0)`;
   elastic(tgt.x,tgt.y);
-  if(glassMount&&reducedMQ.matches)glassMount.update({});
+  if(glassMount)glassMount.update({}); // source must keep uploading once glassen's own rAF is frozen
   if(fallbackCv){const px=Math.round(SLOT*(devicePixelRatio||1));if(fallbackCv.width!==px)fallbackCv.width=fallbackCv.height=px;const p=fallbackCv.getContext('2d');p.clearRect(0,0,px,px);drawLens(p,SLOT,px)}
   requestAnimationFrame(frame)}
 
