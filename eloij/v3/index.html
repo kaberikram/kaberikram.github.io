@@ -782,7 +782,7 @@ async function initLens(){try{
    so Rust's spring stretches the glass toward the cursor and wobbles back on release */
 const PID=41;let held=false,still=0,down=[0,0],pull=[0,0];
 function pe(type,x,y){gslot.dispatchEvent(new PointerEvent(type,{pointerId:PID,pointerType:'mouse',isPrimary:true,button:0,buttons:type==='pointerup'?0:1,clientX:x,clientY:y,cancelable:true}))}
-function elastic(tx,ty){if(!glassMount||!following)return;const dx=tx-lx,dy=ty-ly,d=Math.hypot(dx,dy);
+const ELASTIC=false;function elastic(tx,ty){if(!ELASTIC||!glassMount||!following)return;const dx=tx-lx,dy=ty-ly,d=Math.hypot(dx,dy);
   if(!held&&d>5){const[cx,cy]=lensCentre();down=[cx,cy];pe('pointerdown',cx,cy);held=true;still=0}
   if(!held)return;const k=Math.min(.75,40/Math.max(d,1));pull=[dx*k,dy*k];pe('pointermove',down[0]+pull[0],down[1]+pull[1]);
   if(d<1.2){if(++still>3){pe('pointerup',down[0]+pull[0],down[1]+pull[1]);held=false}}else still=0}
