@@ -2,10 +2,10 @@
 //
 //   node tools/sauces/build.mjs path/to/bookmarks.json
 //
-// Writes app/content/sauces/x.json: only what the page shows, keyed by the
-// order "order" ids are given in the export (1 = most recently bookmarked).
-// tools/sauces/review.json hides bookmarks and rewrites summaries that should
-// not go public; it is applied by "order" number.
+// Writes app/content/sauces/x.json: only what the page shows. Each item keeps
+// the export's "order" (1 = most recently bookmarked). tools/sauces/review.json
+// hides bookmarks and rewrites summaries that should not go public; both are
+// keyed by tweet id.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -29,7 +29,7 @@ function small(url) {
 
 const items = []
 for (const b of raw.bookmarks) {
-  if (review.hide[String(b.order)]) continue
+  if (review.hide[String(b.id)]) continue
   const pic = b.media.find((m) => m.url || m.preview_image_url)
   items.push({
     id: b.id,
@@ -39,7 +39,7 @@ for (const b of raw.bookmarks) {
     name: b.author.name,
     avatar: b.author.avatar ? b.author.avatar.replace('_400x400', '_normal') : null,
     date: b.date_myt,
-    summary: review.summary[String(b.order)] || b.summary,
+    summary: review.summary[String(b.id)] || b.summary,
     text: b.text,
     category: b.category,
     tags: b.tags,

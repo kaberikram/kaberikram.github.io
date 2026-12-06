@@ -22,8 +22,16 @@ test('sauces: every bookmark becomes a card in a known group', () => {
 
 test('sauces: hidden bookmarks stay out of the published file', () => {
   const review = JSON.parse(readFileSync(new URL('../tools/sauces/review.json', import.meta.url), 'utf8'))
-  const orders = new Set(data.items.map((b) => String(b.order)))
-  for (const order of Object.keys(review.hide)) assert.ok(!orders.has(order), order)
+  const ids = new Set(data.items.map((b) => String(b.id)))
+  const tweetId = /^\d{15,20}$/
+  for (const id of Object.keys(review.hide)) {
+    assert.match(id, tweetId, id)
+    assert.ok(!ids.has(id), id)
+  }
+  for (const id of Object.keys(review.summary)) {
+    assert.match(id, tweetId, id)
+    assert.ok(ids.has(id), id)
+  }
   assert.ok(!data.items.some((b) => /\bTIC\b/.test(b.summary)))
 })
 
