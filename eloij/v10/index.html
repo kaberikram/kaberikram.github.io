@@ -1010,7 +1010,7 @@ function layout(){const vis=P.map((p,i)=>!state.cat||p.cats.includes(state.cat))
   dishes.forEach((d,i)=>{let x,y,k=1,o=1;const home=gridPos(9,i);
     if(state.project!==null){
       if(i===state.project){const big=Math.min(LW-56,vh-120);k=big/S;x=LW/2-S/2;y=vh/2-S/2;
-        if(big+','+vh!==infoKey){infoKey=big+','+vh;infoBig=big;root.style.setProperty('--iw',Math.round(big*.88)+'px');root.style.setProperty('--it',Math.round(vh/2-big*.39)+'px');requestAnimationFrame(fitInfo)}}
+        if(big+','+vh!==infoKey){infoKey=big+','+vh;infoBig=big;root.style.setProperty('--iw',Math.round(big*.74)+'px');root.style.setProperty('--it',Math.round(vh/2-big*.41)+'px');requestAnimationFrame(fitInfo)}}
       else{x=home.x-vw*.28;y=home.y;o=0;k=.92}
     }else if(state.cat){const j=visIdx.indexOf(i);if(j>=0){const p=gridPos(visIdx.length,j);x=p.x;y=p.y}else{x=home.x;y=home.y+24;o=0;k=.86}}
     else{x=home.x;y=home.y}
@@ -1049,7 +1049,7 @@ function loadIG(){if(window.instgrm){instgrm.Embeds.process();return}if(loadIG.s
 /* draft 10: the project text sits inside the selected dish; the intro scrolls if it runs long */
 let infoBig=0,infoKey='';
 function fitInfo(){const it=info.querySelector('.intro');if(vw<760||state.project===null||!infoBig){it.style.maxHeight='';return}
-  const h=info.querySelector('h1').offsetHeight+16+info.querySelector('.meta').offsetHeight+14;it.style.maxHeight=Math.max(90,Math.round(infoBig*.84-h))+'px'}
+  const h=info.querySelector('h1').offsetHeight+16+info.querySelector('.meta').offsetHeight+14;it.style.maxHeight=Math.max(90,Math.round(infoBig*.79-h))+'px'}
 function openProject(i){zmReset();if(state.about)closeAbout();
   if(state.project!==null){dbody.classList.add('swap');body.classList.remove('info-in');state.project=i;layout();crystals[i].restart(0);
     setTimeout(()=>{fillProject(i);dbody.classList.remove('swap');body.classList.add('info-in')},650);return}
