@@ -819,40 +819,6 @@
           "What you liked making, in a line"
         ]
       }
-    },
-    {
-      "id": "IH0402",
-      "title": "SHXFT Studio",
-      "line": "Studio site, Dubai",
-      "when": null,
-      "year": null,
-      "month": null,
-      "kind": "product",
-      "tags": [
-        "product",
-        "contract"
-      ],
-      "proud": 21,
-      "cover": "shxft",
-      "muted": false,
-      "summary": null,
-      "role": "Creative developer (contract)",
-      "tools": [],
-      "links": [
-        {
-          "label": "shxft.studio",
-          "url": "https://shxft.studio"
-        }
-      ],
-      "case": {
-        "headline": "Big type and a grid of project clips",
-        "overview": "Site for SHXFT, a creative technology studio in Dubai: big type and a grid of project clips.",
-        "parts": [],
-        "gaps": [
-          "When",
-          "Tools"
-        ]
-      }
     }
   ]
 }

@@ -26,7 +26,7 @@ const byProud = [...works].sort((a, b) => a.proud - b.proud)
 // ---- content ----------------------------------------------------------------
 
 test('content: every work is complete enough to place and show', () => {
-  assert.equal(works.length, 21)
+  assert.equal(works.length, 20)
   const ranks = works.map((work) => work.proud).sort((a, b) => a - b)
   assert.deepEqual(ranks, works.map((_, i) => i + 1), 'proud ranks are 1..n with no repeats')
   for (const work of works) {

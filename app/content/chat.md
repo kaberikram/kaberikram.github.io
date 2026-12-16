@@ -81,7 +81,7 @@ Q: a little about you
 A: I'm Ikram Hakim, a creative technologist in Kuala Lumpur. I do design and dev, and I'm trying to make the future of interactions: AR, mixed reality, and small worlds in the browser.
 Next: What do you make?
 Next: What are you proudest of?
-Next: Where are you based?
+Next: Where do you work?
 
 ## what I do
 Q: what do you do
@@ -202,7 +202,13 @@ Q: do you do ui ux
 Q: what's your background
 Q: where have you worked
 Q: work experience
-A: Both! Since March 2025 I've been a UI/UX designer at EPF, designing the i-Akaun app and looking after its design system. On the side I'm a contract developer with SHXFT, a Dubai studio, since January 2026: I work on SCXPE and made the studio's site.
+Q: where do you work
+Q: where do you work now
+Q: who do you work for
+Q: what's your current job
+Q: are you working somewhere right now
+Q: what company do you work for
+A: Both! Since March 2025 I've been a UI/UX designer at EPF, designing the i-Akaun app and looking after its design system. On the side I'm a creative developer with SHXFT Studio in Dubai, since January 2026: I work on SCXPE and made the studio's site.
 Show: product
 Next: Can I hire you?
 
@@ -410,7 +416,6 @@ Q: have you designed an app people actually use
 Q: tell me about your product design work
 Q: do you work on design systems
 A: I'm a UI/UX designer at EPF, Malaysia's retirement fund, since March 2025. I design flows and screens for the i-Akaun app, look after the Providence design system, and take prototypes out for real usability tests.
-Show: product
 Next: Can I hire you?
 Guess
 
@@ -421,7 +426,7 @@ Q: what is the shxft website
 Q: what do you do for shxft
 Q: do you work with a dubai studio
 Q: what is scxpe
-A: SHXFT is a creative tech studio in Dubai, and I've been a contract developer with them since January 2026. I work on SCXPE, an AR-first platform for property developers, and I made the studio's site.
+A: SHXFT is a creative tech studio in Dubai, and I've been a creative developer with them since January 2026. I work on SCXPE, an AR-first platform for property developers, and I made the studio's site.
 Show: SCXPE
 Next: What do you make on the web?
 
