@@ -26,7 +26,7 @@ const byProud = [...works].sort((a, b) => a.proud - b.proud)
 // ---- content ----------------------------------------------------------------
 
 test('content: every work is complete enough to place and show', () => {
-  assert.equal(works.length, 18)
+  assert.equal(works.length, 21)
   const ranks = works.map((work) => work.proud).sort((a, b) => a - b)
   assert.deepEqual(ranks, works.map((_, i) => i + 1), 'proud ranks are 1..n with no repeats')
   for (const work of works) {
@@ -218,20 +218,20 @@ test('command: survives a trip through the URL', () => {
 
 test('command: select filters and orders', () => {
   const ar = select(works, sanitizeCommand({ kind: 'ar' }, vocab))
-  assert.deepEqual(ar.map((work) => work.id), ['IH0103', 'IH0101', 'IH0102'])
+  assert.deepEqual(ar.map((work) => work.id), ['IH0101', 'IH0104', 'IH0103', 'IH0102', 'IH0105', 'IH0106', 'IH0107'])
 
   const recent = select(works, sanitizeCommand({ sort: 'recent', limit: 3 }, vocab))
-  assert.deepEqual(recent.map((work) => work.id), ['IH0204', 'IH0309', 'IH0203'])
+  assert.deepEqual(recent.map((work) => work.id), ['IH0205', 'IH0315', 'IH0204'])
 
   const oldest = select(works, sanitizeCommand({ sort: 'oldest' }, vocab))
-  assert.equal(oldest[0].id, 'IH0301')
+  assert.equal(oldest[0].id, 'IH0103')
   assert.equal(oldest[oldest.length - 1].year, null, 'undated works come last')
 
   const games = select(works, sanitizeCommand({ tags: ['game'] }, vocab))
   assert.deepEqual(games.map((work) => work.id).sort(), ['IH0201'])
 
   const y2025 = select(works, sanitizeCommand({ years: [2025, 2025] }, vocab))
-  assert.ok(y2025.length === 3 && y2025.every((work) => work.year === 2025))
+  assert.ok(y2025.length === 2 && y2025.every((work) => work.year === 2025))
 })
 
 test('command: focus alone does not count as a different view', () => {

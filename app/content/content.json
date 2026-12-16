@@ -47,9 +47,55 @@
   ],
   "works": [
     {
+      "id": "IH0204",
+      "title": "Reality to bend",
+      "line": "Reel. A room stretches, then shatters",
+      "when": "Oct 2026",
+      "year": 2026,
+      "month": 10,
+      "kind": "xr",
+      "tags": [
+        "xr",
+        "reel"
+      ],
+      "proud": 1,
+      "cover": "b26f",
+      "muted": false,
+      "summary": null,
+      "role": "Solo: design and development",
+      "tools": [
+        "WebXR",
+        "Quest 3",
+        "IWSDK",
+        "Three.js"
+      ],
+      "links": [
+        {
+          "label": "Watch the reel",
+          "url": "https://www.instagram.com/reel/DeWqH_5NShD/"
+        }
+      ],
+      "case": {
+        "headline": "Poke your wall and watch it wobble back",
+        "overview": "I want you to poke your wall and watch it wobble back, and suddenly your plain old room feels like a little bit of magic. Reality to bend runs in the browser on Quest 3, in passthrough.",
+        "parts": [
+          {
+            "title": "The hard part",
+            "text": "Working out which gestures should bend things, building the visual effects end to end, and pushing the wall in while the meshes around the room react to it."
+          }
+        ],
+        "gaps": [
+          "How long did it take?",
+          "A short clip or two more stills for the page",
+          "What you learned, in a line",
+          "Can people try it (a link)?"
+        ]
+      }
+    },
+    {
       "id": "IH0101",
       "title": "Geospatial AR",
-      "line": "Google Maps, I/O pilot",
+      "line": "Google Maps AR, shown at I/O 2024",
       "when": null,
       "year": null,
       "month": null,
@@ -59,35 +105,236 @@
         "geospatial",
         "google maps"
       ],
-      "proud": 11,
+      "proud": 2,
       "cover": "geo",
       "muted": false,
       "summary": null,
-      "role": null,
+      "role": "GOWAAA team: concepts, testing, development",
       "tools": [],
-      "links": []
+      "links": [],
+      "case": {
+        "headline": "15 AR experiences in Google Maps for the Singapore Tourism Board",
+        "overview": "At GOWAAA, I was part of the team behind 15 AR experiences in Google Maps for the Singapore Tourism Board. Google showed the work at I/O 2024.",
+        "parts": [
+          {
+            "title": "My part",
+            "text": "I helped with concepts, testing and development, including on-site tracking tests around Singapore."
+          }
+        ],
+        "gaps": [
+          "What year did you build it?",
+          "Tools used",
+          "More pictures or a clip",
+          "A public link (Google's I/O mention or the Maps listing)"
+        ]
+      }
     },
     {
-      "id": "IH0102",
-      "title": "Ghost Catch",
-      "line": "Spectacles, 2nd at Snap AR Day",
-      "when": "2024",
-      "year": 2024,
+      "when": null,
+      "year": null,
       "month": null,
+      "cover": null,
+      "muted": false,
+      "summary": null,
+      "role": "Early prototype, at GOWAAA",
+      "tools": [],
+      "links": [],
+      "id": "IH0104",
+      "title": "Menu translator",
+      "line": "Spectacles prototype at GOWAAA",
       "kind": "ar",
       "tags": [
         "ar",
         "spectacles",
-        "snap",
-        "award"
+        "gowaaa",
+        "translator",
+        "currency"
       ],
-      "proud": 14,
-      "cover": "ghost",
+      "case": {
+        "headline": "A menu translator for Snap Spectacles",
+        "overview": "At GOWAAA I worked on the early prototype of a menu translator for Snap Spectacles: look at a menu and it translates the dishes and converts the prices into your currency. GOWAAA later shipped it as a TripAdvisor app.",
+        "parts": [],
+        "gaps": [
+          "When did you build it?",
+          "Who else worked on it, and your exact part",
+          "A clip or pictures",
+          "A link to the TripAdvisor app"
+        ]
+      },
+      "proud": 3
+    },
+    {
+      "id": "IH0304",
+      "title": "TIC Corp",
+      "line": "Parody brand, games and a working shop",
+      "when": "2025",
+      "year": 2025,
+      "month": null,
+      "kind": "web",
+      "tags": [
+        "web",
+        "shop",
+        "parody"
+      ],
+      "proud": 4,
+      "cover": "tic",
+      "muted": false,
+      "summary": null,
+      "role": "Co-founder, design engineer",
+      "tools": [
+        "JavaScript",
+        "Three.js",
+        "PlayCanvas",
+        "Vite",
+        "Stripe",
+        "Supabase"
+      ],
+      "links": [
+        {
+          "label": "laughwithtic.com",
+          "url": "https://www.laughwithtic.com/"
+        }
+      ],
+      "case": {
+        "headline": "A parody brand that is also a working shop and a small arcade",
+        "hero": "tic-home",
+        "team": "With Ichu, Ceeq and Amir",
+        "overview": "TIC Corp is a parody brand I run with my friends. We treat humour as interaction, interface and trust: the site sells one jacket in five colours, and around it we keep adding games and tools people want to share.",
+        "parts": [
+          {
+            "title": "The shop",
+            "text": "The newer home page puts the Rat'teryx jacket in a photo you can bend in depth. Pick a colour, check the size guide, order, and track it.",
+            "link": {
+              "label": "Visit the shop",
+              "url": "https://www.laughwithtic.com/"
+            }
+          },
+          {
+            "title": "TY LAJAK",
+            "image": "tic-lajak",
+            "text": "A lajak bike runner made with TY HARDWARE: ride TY's bike down Bukit Tunku at dawn, hold to go superman, swipe past the traffic and stay ahead of the POLIS.",
+            "link": {
+              "label": "Play TY LAJAK",
+              "url": "https://www.laughwithtic.com/lajak"
+            }
+          },
+          {
+            "title": "In Colours",
+            "image": "tic-incolours",
+            "text": "A three-lane runner through a grey city. Run in the jacket and be the colour.",
+            "link": {
+              "label": "Play In Colours",
+              "url": "https://www.laughwithtic.com/incolours"
+            }
+          },
+          {
+            "title": "Depth Warp",
+            "image": "warp-room",
+            "text": "Depth Warp turns one photo into a depth map and stretches it, chasing that Spike Jonze feeling from Apple's HomePod ad, the one where the whole room bends. It runs right in your browser and you can save a 15-second clip.",
+            "link": {
+              "label": "Try Depth Warp",
+              "url": "https://www.laughwithtic.com/depthwarp"
+            }
+          },
+          {
+            "title": "On Codrops",
+            "text": "The drag-a-tee-onto-a-model idea started for TIC, and Codrops featured it in 2025.",
+            "link": {
+              "label": "Read it on Codrops",
+              "url": "https://tympanus.net/codrops/2025/06/06/try-it-on-a-playful-drag-and-drop-styling-ui/"
+            }
+          }
+        ],
+        "gaps": [
+          "Is TY LAJAK OK to show in public yet? The TIC site still keeps /lajak unlisted until TY signs off.",
+          "Which parts did you build yourself, and which with the team?",
+          "Anything to show as a result: orders, players, the LAJAK opening?",
+          "What you learned, in a line",
+          "When did TIC start (2025)?"
+        ]
+      }
+    },
+    {
+      "id": "IH0203",
+      "title": "Dimensional",
+      "line": "Reel. A scene, scrubbed by hand",
+      "when": "Sep 2026",
+      "year": 2026,
+      "month": 9,
+      "kind": "xr",
+      "tags": [
+        "xr",
+        "reel",
+        "hand"
+      ],
+      "proud": 5,
+      "cover": "a14f",
+      "muted": false,
+      "summary": null,
+      "role": "Solo: design and development",
+      "tools": [
+        "WebXR",
+        "Quest 3",
+        "IWSDK",
+        "Three.js"
+      ],
+      "links": [
+        {
+          "label": "Watch the reel",
+          "url": "https://www.instagram.com/reel/DdnQuD9tr1a/"
+        }
+      ],
+      "case": {
+        "headline": "Scrub through a video by sliding your fingertip",
+        "overview": "Dimensional is a WebXR piece on Quest 3 passthrough. It slices a video into frames and stacks them along a time axis on a real table, and you scrub through time by sliding your fingertip along a filmstrip.",
+        "parts": [],
+        "gaps": [
+          "The idea behind it, in a line",
+          "Demo link when it's ready",
+          "What you learned, in a line"
+        ]
+      }
+    },
+    {
+      "when": "Nov 2026",
+      "year": 2026,
+      "month": 11,
+      "cover": null,
       "muted": false,
       "summary": null,
       "role": null,
-      "tools": [],
-      "links": []
+      "tools": [
+        "WebXR",
+        "Meta Quest"
+      ],
+      "links": [
+        {
+          "label": "Try it on Quest",
+          "url": "https://frame-capture-xr.vercel.app"
+        }
+      ],
+      "id": "IH0205",
+      "title": "Frame capture",
+      "line": "Pinch a frame, stick it on a wall",
+      "kind": "xr",
+      "tags": [
+        "xr",
+        "quest",
+        "webxr",
+        "depth"
+      ],
+      "case": {
+        "headline": "Photograph the room, then peel it off like a sticker",
+        "overview": "A Meta Quest WebXR piece: pinch a frame in the air and it photographs the room. Depth makes it 3D. Peel it off like a vinyl sticker and stick it on a real wall.",
+        "parts": [],
+        "gaps": [
+          "Solo, and which tools?",
+          "The Instagram reel link",
+          "A still for the card",
+          "What you learned, in a line"
+        ]
+      },
+      "proud": 6
     },
     {
       "id": "IH0103",
@@ -108,12 +355,22 @@
       "summary": null,
       "role": null,
       "tools": [],
-      "links": []
+      "links": [],
+      "case": {
+        "headline": "Small, useful lenses for Snap Spectacles",
+        "overview": "Small useful lenses for Snap Spectacles: a teleprompter, a currency converter and a cozy pomodoro timer. The currency converter later became part of the menu translator.",
+        "parts": [],
+        "gaps": [
+          "Dates check: late 2024 to February 2025?",
+          "Made on your own or at GOWAAA?",
+          "Pictures for the teleprompter and the currency converter"
+        ]
+      }
     },
     {
       "id": "IH0201",
       "title": "Quest MR games",
-      "line": "Dreampop, Take a Leap",
+      "line": "Dreampop, Floor is Lava and more",
       "when": null,
       "year": null,
       "month": null,
@@ -124,97 +381,168 @@
         "quest",
         "game"
       ],
-      "proud": 10,
+      "proud": 8,
       "cover": "dreampop",
       "muted": false,
       "summary": null,
       "role": null,
       "tools": [],
-      "links": []
-    },
-    {
-      "id": "IH0202",
-      "title": "MOMNTS",
-      "line": "Face-AR editor",
-      "when": "Jul 2026",
-      "year": 2026,
-      "month": 7,
-      "kind": "xr",
-      "tags": [
-        "xr",
-        "ar",
-        "face",
-        "editor"
+      "links": [
+        {
+          "label": "Play Dreampop on the web",
+          "url": "https://dreampop-web-xr.vercel.app"
+        }
       ],
-      "proud": 6,
-      "cover": "live-momnts",
-      "muted": false,
-      "summary": null,
-      "role": null,
-      "tools": [],
-      "links": []
+      "case": {
+        "headline": "Mixed reality games for Meta Quest",
+        "overview": "Dreampop and Floor is Lava are my own mixed reality games for Quest. At GOWAAA I also helped build Take A Leap and Yeet my Cake. Dreampop and Take a Leap are on the Meta Quest store.",
+        "parts": [
+          {
+            "title": "Dreampop",
+            "image": "dreampop",
+            "text": "Inspired by popping bubble wrap, bubble shooters and push-pop fidget toys. There is a WebXR version too."
+          }
+        ],
+        "gaps": [
+          "Meta Quest store links",
+          "Floor is Lava in a line",
+          "Years for each game",
+          "Tools (Unity or WebXR?)"
+        ]
+      }
     },
     {
-      "id": "IH0203",
-      "title": "Dimensional",
-      "line": "Reel. A scene, scrubbed by hand",
-      "when": "Sep 2026",
-      "year": 2026,
-      "month": 9,
-      "kind": "xr",
-      "tags": [
-        "xr",
-        "reel",
-        "hand"
-      ],
-      "proud": 2,
-      "cover": "a14f",
-      "muted": false,
-      "summary": null,
-      "role": null,
-      "tools": [],
-      "links": []
-    },
-    {
-      "id": "IH0204",
-      "title": "Reality to bend",
-      "line": "Reel. A room stretches, then shatters",
-      "when": "Oct 2026",
-      "year": 2026,
-      "month": 10,
-      "kind": "xr",
-      "tags": [
-        "xr",
-        "reel"
-      ],
-      "proud": 1,
-      "cover": "b26f",
-      "muted": false,
-      "summary": null,
-      "role": null,
-      "tools": [],
-      "links": []
-    },
-    {
-      "id": "IH0301",
-      "title": "Webcam particles",
-      "line": "Three.js",
-      "when": "2019",
-      "year": 2019,
+      "id": "IH0102",
+      "title": "Ghost Catch",
+      "line": "Spectacles, 2nd at Snap AR Day",
+      "when": "2024",
+      "year": 2024,
       "month": null,
-      "kind": "web",
+      "kind": "ar",
       "tags": [
-        "web",
-        "three.js",
-        "webcam"
+        "ar",
+        "spectacles",
+        "snap",
+        "award"
       ],
-      "proud": 4,
+      "proud": 9,
+      "cover": "ghost",
+      "muted": false,
+      "summary": null,
+      "role": null,
+      "tools": [],
+      "links": [],
+      "case": {
+        "headline": "Second place at Snap AR Day London",
+        "team": "With Ruby Bell and Orlando Mathias",
+        "overview": "Ghost Catch is a Spectacles game I made with Ruby Bell and Orlando Mathias at the Snap AR Day London hackathon in 2024. It came second.",
+        "parts": [],
+        "gaps": [
+          "How the game plays, in a line (check the draft)",
+          "Your part",
+          "The Devpost link",
+          "A clip"
+        ]
+      }
+    },
+    {
+      "when": null,
+      "year": null,
+      "month": null,
+      "cover": null,
+      "muted": false,
+      "summary": null,
+      "role": "Developer, SHXFT Studio (contract)",
+      "tools": [],
+      "links": [],
+      "id": "IH0403",
+      "title": "SCXPE",
+      "line": "AR-first platform for property, at SHXFT",
+      "kind": "product",
+      "tags": [
+        "product",
+        "ar",
+        "web",
+        "client",
+        "shxft"
+      ],
+      "case": {
+        "headline": "An AR-first platform for off-plan property",
+        "overview": "At SHXFT Studio in Dubai I worked as a developer on SCXPE, an AR-first platform that property developers use to show buildings that are not built yet.",
+        "parts": [],
+        "gaps": [
+          "What it does for a buyer, in a line",
+          "When, and your part",
+          "Can it be shown publicly (pictures, a link)?"
+        ]
+      },
+      "proud": 10
+    },
+    {
+      "when": null,
+      "year": null,
+      "month": null,
       "cover": null,
       "muted": false,
       "summary": null,
       "role": null,
       "tools": [],
-      "links": []
+      "links": [],
+      "id": "IH0105",
+      "title": "Client AR at GOWAAA",
+      "line": "Brand AR effects and games",
+      "kind": "ar",
+      "tags": [
+        "ar",
+        "client",
+        "gowaaa",
+        "brand"
+      ],
+      "case": {
+        "headline": "More than 40 AR effects for brands",
+        "overview": "At GOWAAA I worked on more than 40 AR effects for brands. A few of them: a Dyson vacuum simulation, an AR chatbot with ChatGPT, a shoe try-on, a sky effect, a nose drawing game and a location-based AR game for Singapore tourism.",
+        "parts": [],
+        "gaps": [
+          "Years at GOWAAA",
+          "Which two or three to feature, with pictures",
+          "Your part on each"
+        ]
+      },
+      "proud": 11
+    },
+    {
+      "when": null,
+      "year": null,
+      "month": null,
+      "cover": null,
+      "muted": false,
+      "summary": null,
+      "role": null,
+      "tools": [],
+      "links": [],
+      "id": "IH0106",
+      "title": "Personal AR lenses",
+      "line": "Hand-tracking lenses, for fun",
+      "kind": "ar",
+      "tags": [
+        "ar",
+        "lenses",
+        "hand tracking",
+        "snapchat",
+        "tiktok",
+        "instagram"
+      ],
+      "case": {
+        "headline": "Lenses made for fun, mostly with your hands",
+        "overview": "Lenses I make for fun on Snapchat, TikTok and Instagram. A lot of them are built around hand tracking: hand-type, hand-lock, hand-tact, reality-knob, megaBox and Dark Fantasy Forger.",
+        "parts": [],
+        "gaps": [
+          "Links to try them",
+          "Years",
+          "Two or three clips"
+        ]
+      },
+      "proud": 12
     },
     {
       "id": "IH0302",
@@ -230,75 +558,23 @@
         "spotify",
         "data"
       ],
-      "proud": 8,
+      "proud": 13,
       "cover": "live-worldendtree",
       "muted": false,
       "summary": null,
       "role": null,
       "tools": [],
-      "links": []
-    },
-    {
-      "id": "IH0303",
-      "title": "Styling Canvas",
-      "line": "Drag a shirt onto a model",
-      "when": "May 2025",
-      "year": 2025,
-      "month": 5,
-      "kind": "web",
-      "tags": [
-        "web",
-        "canvas"
-      ],
-      "proud": 9,
-      "cover": null,
-      "muted": false,
-      "summary": null,
-      "role": null,
-      "tools": [],
-      "links": []
-    },
-    {
-      "id": "IH0304",
-      "title": "TIC Corp",
-      "line": "Parody label, working shop",
-      "when": "2025",
-      "year": 2025,
-      "month": null,
-      "kind": "web",
-      "tags": [
-        "web",
-        "shop",
-        "parody"
-      ],
-      "proud": 15,
-      "cover": "tic",
-      "muted": true,
-      "summary": null,
-      "role": null,
-      "tools": [],
-      "links": []
-    },
-    {
-      "id": "IH0305",
-      "title": "depth-vfx",
-      "line": "Light becomes rays",
-      "when": "Mar 2026",
-      "year": 2026,
-      "month": 3,
-      "kind": "web",
-      "tags": [
-        "web",
-        "depth",
-        "vfx"
-      ],
-      "proud": 13,
-      "cover": null,
-      "muted": false,
-      "summary": null,
-      "role": null,
-      "tools": [],
-      "links": []
+      "links": [],
+      "case": {
+        "headline": "A tree that grows out of your listening history",
+        "overview": "World End Tree visualises your Spotify listening history. It is my favourite of my older work for visual UI and sound effects.",
+        "parts": [],
+        "gaps": [
+          "The live link",
+          "Solo?",
+          "What you learned, in a line"
+        ]
+      }
     },
     {
       "id": "IH0306",
@@ -312,13 +588,203 @@
         "web",
         "speech"
       ],
-      "proud": 5,
+      "proud": 14,
       "cover": "live-speakfall",
       "muted": false,
       "summary": null,
       "role": null,
       "tools": [],
-      "links": []
+      "links": [
+        {
+          "label": "Try it on your phone",
+          "url": "https://speakfall.vercel.app"
+        }
+      ],
+      "case": {
+        "headline": "Speak, and your words fall",
+        "overview": "A real-time mobile web piece: speak into your phone and your words appear at the top of the screen, then fall under gravity. I made the whole site.",
+        "parts": [],
+        "gaps": [
+          "Tools",
+          "The idea behind it, in a line"
+        ]
+      }
+    },
+    {
+      "when": null,
+      "year": null,
+      "month": null,
+      "cover": null,
+      "muted": false,
+      "summary": null,
+      "role": null,
+      "tools": [
+        "Gemini 2.5 Flash Image"
+      ],
+      "links": [
+        {
+          "label": "Try ColorSnap",
+          "url": "https://colorsnap-five.vercel.app"
+        }
+      ],
+      "id": "IH0313",
+      "title": "ColorSnap",
+      "line": "Recolour things with your camera",
+      "kind": "web",
+      "tags": [
+        "web",
+        "camera",
+        "ai",
+        "colour"
+      ],
+      "case": {
+        "headline": "Point your camera and recolour one thing",
+        "overview": "A camera web app that recolours objects: pick a thing in the picture and a new colour, and it changes just that.",
+        "parts": [],
+        "gaps": [
+          "When, and was it for a hackathon?",
+          "A still for the card"
+        ]
+      },
+      "proud": 15
+    },
+    {
+      "when": null,
+      "year": null,
+      "month": null,
+      "cover": null,
+      "muted": false,
+      "summary": null,
+      "role": null,
+      "tools": [],
+      "links": [
+        {
+          "label": "See the artwork",
+          "url": "https://junong.co"
+        }
+      ],
+      "id": "IH0107",
+      "title": "IMAGINARIUM",
+      "line": "AR for a client",
+      "kind": "ar",
+      "tags": [
+        "ar",
+        "client"
+      ],
+      "case": {
+        "headline": "IMAGINARIUM",
+        "overview": "AR work for IMAGINARIUM. The artwork is on junong.co.",
+        "parts": [],
+        "gaps": [
+          "What IMAGINARIUM is, in a line",
+          "Who the client was and your part",
+          "When",
+          "A picture"
+        ]
+      },
+      "proud": 16
+    },
+    {
+      "when": "2026",
+      "year": 2026,
+      "month": null,
+      "cover": null,
+      "muted": false,
+      "summary": null,
+      "role": null,
+      "tools": [],
+      "links": [
+        {
+          "label": "fu26.net",
+          "url": "https://fu26.net"
+        }
+      ],
+      "id": "IH0314",
+      "title": "FU26",
+      "line": "Lyrics in 3D, for an album",
+      "kind": "web",
+      "tags": [
+        "web",
+        "music",
+        "lyrics",
+        "3d"
+      ],
+      "case": {
+        "headline": "Tap a track and its lyric sheet opens in 3D",
+        "overview": "Lyrics site for Forever Underground 2026, the album by lucidrari and Concerto. Built for phones: tap a track and its lyric sheet opens in 3D.",
+        "parts": [],
+        "gaps": [
+          "Your role (design and dev?)",
+          "A still for the card"
+        ]
+      },
+      "proud": 17
+    },
+    {
+      "when": "Nov 2026",
+      "year": 2026,
+      "month": 11,
+      "cover": null,
+      "muted": false,
+      "summary": null,
+      "role": null,
+      "tools": [],
+      "links": [
+        {
+          "label": "cyndaquil.net",
+          "url": "https://cyndaquil.net"
+        }
+      ],
+      "id": "IH0315",
+      "title": "figment therapy",
+      "line": "EP site for cyndaquil",
+      "kind": "web",
+      "tags": [
+        "web",
+        "music",
+        "visualizer"
+      ],
+      "case": {
+        "headline": "An EP you open track by track",
+        "overview": "The debut EP by cyndaquil, out 27 November 2026. A page in a handwritten style: tap a track and its visualizer opens in a window.",
+        "parts": [],
+        "gaps": [
+          "Your role",
+          "A still for the card"
+        ]
+      },
+      "proud": 18
+    },
+    {
+      "when": null,
+      "year": null,
+      "month": null,
+      "cover": null,
+      "muted": false,
+      "summary": null,
+      "role": "Design and development",
+      "tools": [],
+      "links": [],
+      "id": "IH0312",
+      "title": "FRXME",
+      "line": "Studio site",
+      "kind": "web",
+      "tags": [
+        "web",
+        "client",
+        "studio"
+      ],
+      "case": {
+        "headline": "FRXME",
+        "overview": "Studio site for FRXME. I did the design and the development.",
+        "parts": [],
+        "gaps": [
+          "What FRXME is, in a line",
+          "When",
+          "The live link and a still"
+        ]
+      },
+      "proud": 19
     },
     {
       "id": "IH0307",
@@ -332,82 +798,32 @@
         "web",
         "client"
       ],
-      "proud": 18,
+      "proud": 20,
       "cover": "astral",
-      "muted": true,
-      "summary": null,
-      "role": null,
-      "tools": [],
-      "links": []
-    },
-    {
-      "id": "IH0309",
-      "title": "Volta",
-      "line": "Music-video editor",
-      "when": "Oct 2026",
-      "year": 2026,
-      "month": 10,
-      "kind": "web",
-      "tags": [
-        "web",
-        "editor",
-        "music",
-        "video"
-      ],
-      "proud": 12,
-      "cover": "live-volta",
       "muted": false,
       "summary": null,
       "role": null,
       "tools": [],
-      "links": []
-    },
-    {
-      "id": "IH0310",
-      "title": "Depth Warp",
-      "line": "A room from one photo",
-      "when": null,
-      "year": null,
-      "month": null,
-      "kind": "web",
-      "tags": [
-        "web",
-        "depth",
-        "photo"
+      "links": [
+        {
+          "label": "astralangels.com",
+          "url": "https://astralangels.com"
+        }
       ],
-      "proud": 3,
-      "cover": "warp-room",
-      "muted": false,
-      "summary": null,
-      "role": null,
-      "tools": [],
-      "links": []
-    },
-    {
-      "id": "IH0401",
-      "title": "EPF i-Akaun",
-      "line": "UI/UX designer, EPF",
-      "when": null,
-      "year": null,
-      "month": null,
-      "kind": "product",
-      "tags": [
-        "product",
-        "ui",
-        "ux"
-      ],
-      "proud": 16,
-      "cover": null,
-      "muted": false,
-      "summary": null,
-      "role": "UI/UX designer",
-      "tools": [],
-      "links": []
+      "case": {
+        "headline": "A pink home for a music and visual collective",
+        "overview": "Site for Astral Angels, a Kuala Lumpur music and visual collective: a pink landing page, a roster of ten artists and a photo gallery.",
+        "parts": [],
+        "gaps": [
+          "Your role",
+          "What you liked making, in a line"
+        ]
+      }
     },
     {
       "id": "IH0402",
       "title": "SHXFT Studio",
-      "line": "Creative developer, contract",
+      "line": "Studio site, Dubai",
       "when": null,
       "year": null,
       "month": null,
@@ -416,13 +832,27 @@
         "product",
         "contract"
       ],
-      "proud": 17,
+      "proud": 21,
       "cover": "shxft",
       "muted": false,
       "summary": null,
       "role": "Creative developer (contract)",
       "tools": [],
-      "links": []
+      "links": [
+        {
+          "label": "shxft.studio",
+          "url": "https://shxft.studio"
+        }
+      ],
+      "case": {
+        "headline": "Big type and a grid of project clips",
+        "overview": "Site for SHXFT, a creative technology studio in Dubai: big type and a grid of project clips.",
+        "parts": [],
+        "gaps": [
+          "When",
+          "Tools"
+        ]
+      }
     }
   ]
 }
