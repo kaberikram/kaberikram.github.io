@@ -89,5 +89,5 @@ test('describe: speaks as the owner and counts honestly', () => {
   assert.equal(describe(parse('top 3 AR', content), content), 'Showing my proudest AR / Lenses work, top 3')
   assert.equal(describe(parse('just the AR work', content), content), 'Showing my AR / Lenses work, 3 pieces')
   assert.equal(describe(parse('volta', content), content), 'Going to Volta')
-  assert.equal(describe(parse('everything by year', content), content), 'Showing my work, all of it, 19 pieces, as a timeline')
+  assert.equal(describe(parse('everything by year', content), content), 'Showing my work, all of it, 18 pieces, as a timeline')
 })

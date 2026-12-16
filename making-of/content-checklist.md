@@ -126,13 +126,6 @@ Spectacles, 2nd at Snap AR Day  ·  2024  ·  kind: ar
 - [ ] tools
 - [ ] a link (live, video or repo)
 
-## 15. Aetherial  ·  IH0308
-Browser game  ·  Jul 2026  ·  kind: web
-
-- [ ] a summary (2 to 3 sentences)
-- [ ] your role
-- [ ] tools
-- [ ] a link (live, video or repo)
 
 ## 16. TIC Corp  ·  IH0304
 Parody label, working shop  ·  2025  ·  kind: web

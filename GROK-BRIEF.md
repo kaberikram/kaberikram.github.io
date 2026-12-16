@@ -41,7 +41,7 @@ posts, Devpost or hackathon pages, Meta Quest store or App Lab, news articles.
 10. Tools: Lens Studio, Unity, Three.js, React Three Fiber.
 11. Projects and dates: Reality to bend (Oct 2026), Dimensional (Sep 2026),
     Volta (Oct 2026, music-video editor), MOMNTS (Jul 2026, face-AR editor),
-    Aetherial (Jul 2026, browser game), Speakfall (Apr 2026), depth-vfx
+    Speakfall (Apr 2026), depth-vfx
     (Mar 2026), World End Tree (May 2025, Spotify data), Styling Canvas
     (May 2025), Astral Angels (2026, client site, KL), Webcam particles (2019).
 

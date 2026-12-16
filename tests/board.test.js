@@ -26,7 +26,7 @@ const byProud = [...works].sort((a, b) => a.proud - b.proud)
 // ---- content ----------------------------------------------------------------
 
 test('content: every work is complete enough to place and show', () => {
-  assert.equal(works.length, 19)
+  assert.equal(works.length, 18)
   const ranks = works.map((work) => work.proud).sort((a, b) => a - b)
   assert.deepEqual(ranks, works.map((_, i) => i + 1), 'proud ranks are 1..n with no repeats')
   for (const work of works) {
@@ -228,7 +228,7 @@ test('command: select filters and orders', () => {
   assert.equal(oldest[oldest.length - 1].year, null, 'undated works come last')
 
   const games = select(works, sanitizeCommand({ tags: ['game'] }, vocab))
-  assert.deepEqual(games.map((work) => work.id).sort(), ['IH0201', 'IH0308'])
+  assert.deepEqual(games.map((work) => work.id).sort(), ['IH0201'])
 
   const y2025 = select(works, sanitizeCommand({ years: [2025, 2025] }, vocab))
   assert.ok(y2025.length === 3 && y2025.every((work) => work.year === 2025))

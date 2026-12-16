@@ -271,7 +271,7 @@
         "shop",
         "parody"
       ],
-      "proud": 16,
+      "proud": 15,
       "cover": "tic",
       "muted": true,
       "summary": null,
@@ -332,29 +332,9 @@
         "web",
         "client"
       ],
-      "proud": 19,
+      "proud": 18,
       "cover": "astral",
       "muted": true,
-      "summary": null,
-      "role": null,
-      "tools": [],
-      "links": []
-    },
-    {
-      "id": "IH0308",
-      "title": "Aetherial",
-      "line": "Browser game",
-      "when": "Jul 2026",
-      "year": 2026,
-      "month": 7,
-      "kind": "web",
-      "tags": [
-        "web",
-        "game"
-      ],
-      "proud": 15,
-      "cover": "live-aetherialgame",
-      "muted": false,
       "summary": null,
       "role": null,
       "tools": [],
@@ -416,7 +396,7 @@
         "ui",
         "ux"
       ],
-      "proud": 17,
+      "proud": 16,
       "cover": null,
       "muted": false,
       "summary": null,
@@ -436,7 +416,7 @@
         "product",
         "contract"
       ],
-      "proud": 18,
+      "proud": 17,
       "cover": "shxft",
       "muted": false,
       "summary": null,
