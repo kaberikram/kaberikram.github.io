@@ -51,12 +51,8 @@ export function createDirector({ content, board, camera, ticker }) {
     return out
   }
 
-  // On a phone the cards stay big enough to read and to show their window
-  // (about two to the screen's width). Eight of them then do not fit at once,
-  // so the board opens close on the first one and the rest sit around it, the
-  // way it did when the phone had the whole board to show.
   function homeMinScale() {
-    return (narrow() ? Math.max(112, camera.view.w * 0.4) : 96) / CARD.w
+    return (narrow() ? 112 : 96) / CARD.w
   }
 
   // Cards the view leaves out (only when content names a home set) fade
@@ -216,7 +212,10 @@ export function createDirector({ content, board, camera, ticker }) {
     const minScale = homeMinScale()
     const cam = camera.fit(view.bounds, { inset, pad: 0.92, minScale, maxScale: 1.12, zRef: view.bounds.z })
     const first = poses.get(view.results[0])
-    if (!cam.clamped || !first) return settle(cam, view, poses)
+    // A phone always opens close on the first card with its neighbours around
+    // it, even when every card would just fit: fitted that small, the cards'
+    // windows are too small to see.
+    if ((!cam.clamped && !narrow()) || !first) return settle(cam, view, poses)
     const cameraZ = camera.zForScale(minScale * 1.28, 0)
     const scale = camera.scaleAt(first.z, cameraZ)
     const w = CARD.w * first.s
