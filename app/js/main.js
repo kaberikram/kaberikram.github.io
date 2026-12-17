@@ -49,7 +49,8 @@ try {
   })
 
   await covers
-  liftLoader()
+  // The cards deal out as the opening screen fades, so the two read as one move.
+  await liftLoader()
   director.deal()
   ready = true
 

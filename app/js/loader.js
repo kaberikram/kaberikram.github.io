@@ -38,14 +38,22 @@ export async function warmCovers(works, { wait = 6000 } = {}) {
   ])
 }
 
-// Lifts the opening screen: it fades, then leaves the page.
-export function liftLoader() {
+// Lifts the opening screen: the line finishes, then the screen fades into the
+// board. On a fast or cached load it still stays long enough to be seen
+// whole, so it never flashes.
+const SHORTEST = 1100 // ms from the start of the page
+const FILLED = 280 // ms for the line to finish before the fade
+
+export async function liftLoader() {
   const el = loader()
   if (!el || el.dataset.state === 'out') return
   setProgress(1)
+  const wait = Math.max(FILLED, SHORTEST - performance.now())
+  await new Promise((resolve) => setTimeout(resolve, wait))
+  if (el.dataset.state === 'out') return
   el.dataset.state = 'out'
   document.documentElement.classList.add('is-loaded')
   const gone = () => el.remove()
   el.addEventListener('transitionend', gone, { once: true })
-  setTimeout(gone, 1200)
+  setTimeout(gone, 1400)
 }
