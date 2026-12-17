@@ -23,7 +23,7 @@ const NAME_TOP = 5 // where the letters sit inside the header, as the plain h1 d
 // for screen readers and as the fallback if anything here fails). `fontPx` is
 // the letters' size in CSS pixels, `nameTop` where they sit inside `host`.
 // Stops by itself once `host` leaves the page (the opening screen does).
-async function mount(host, { fontPx = FONT_PX, nameTop = NAME_TOP, follow = true } = {}) {
+async function mount(host, { fontPx = FONT_PX, nameTop = NAME_TOP, follow = true, fadeIn = false } = {}) {
   if (!host) return
   const dpr = Math.min(3, window.devicePixelRatio || 1)
   const px = Math.round(fontPx * dpr)
@@ -44,8 +44,15 @@ async function mount(host, { fontPx = FONT_PX, nameTop = NAME_TOP, follow = true
   }
   await draw(0)
   if (!host.isConnected) return
+  // On the opening screen the name eases in once its first frame is drawn,
+  // instead of appearing all at once.
+  if (fadeIn) {
+    c.style.opacity = '0'
+    c.style.transition = 'opacity 0.7s ease'
+  }
   host.appendChild(c)
   host.classList.add('has-mark')
+  if (fadeIn) requestAnimationFrame(() => requestAnimationFrame(() => { c.style.opacity = '1' }))
 
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
@@ -81,4 +88,4 @@ async function mount(host, { fontPx = FONT_PX, nameTop = NAME_TOP, follow = true
 
 // The corner, and the opening screen while it is up (larger, same mark).
 mount(document.querySelector('.brand')).catch(() => {})
-mount(document.querySelector('#loader .ld-name'), { fontPx: 34, nameTop: 9 }).catch(() => {})
+mount(document.querySelector('#loader .ld-name'), { fontPx: 34, nameTop: 9, fadeIn: true }).catch(() => {})

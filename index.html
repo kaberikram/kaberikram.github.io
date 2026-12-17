@@ -21,10 +21,11 @@
       display: grid; place-items: center;
       background: #FFFFFF;
       color: #1C1B1A;
-      transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.8s;
     }
     #loader[data-state="out"] { opacity: 0; visibility: hidden; pointer-events: none; }
-    .ld { display: grid; justify-items: center; gap: 30px; padding-top: 40px; }
+    #loader[data-state="out"] .ld { transform: scale(0.97); }
+    .ld { display: grid; justify-items: center; gap: 30px; padding-top: 40px; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
     .ld-name {
       position: relative;
       font: 560 34px/normal Kertas, Allo, Helvetica, sans-serif;
@@ -32,9 +33,18 @@
       letter-spacing: 0;
       white-space: nowrap;
     }
-    .ld-name.has-mark { color: transparent; }
+    /* The plain name stays hidden: the drawn mark fades in over it once its
+       first frame is ready (mark.js). Only if the mark never comes does the
+       plain name ease in instead, after a few seconds. */
+    .ld-name { color: transparent; animation: ld-in 0.7s ease 3s forwards; }
+    .ld-name.has-mark { animation: none; color: transparent; }
+    @keyframes ld-in { to { color: #1C1B1A; } }
     .ld-name .brand-mark { position: absolute; pointer-events: none; }
-    .ld-line { width: 148px; height: 2px; border-radius: 2px; background: rgba(28, 27, 26, 0.1); overflow: hidden; }
+    .ld-line {
+      width: 148px; height: 2px; border-radius: 2px; background: rgba(28, 27, 26, 0.1); overflow: hidden;
+      opacity: 0; animation: ld-fade 0.6s ease 0.1s forwards;
+    }
+    @keyframes ld-fade { to { opacity: 1; } }
     .ld-line::before {
       content: ""; display: block; height: 100%; background: #1C1B1A;
       transform-origin: 0 50%; transform: scaleX(calc(0.06 + 0.94 * var(--got, 0)));
@@ -42,10 +52,13 @@
     }
     @media (prefers-reduced-motion: reduce) {
       #loader { transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+      #loader[data-state="out"] .ld { transform: none; }
     }
   </style>
   <noscript><style>#loader { display: none; }</style></noscript>
   <link rel="preload" href="app/content/content.json" as="fetch" crossorigin>
+  <link rel="modulepreload" href="app/js/brand/mark.js">
+  <link rel="modulepreload" href="app/js/brand/streak.js">
   <link rel="modulepreload" href="app/js/main.js">
 </head>
 <body>
