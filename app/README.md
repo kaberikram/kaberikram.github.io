@@ -1,13 +1,13 @@
 # The board
 
 The new site: works laid out as paper cards on an open board in 3D space.
-While it is being built it is served at `/progress/`. At launch,
-`progress/index.html` becomes the root `index.html` and nothing else moves.
+Since Dec 17, 2026 the board is the root `index.html`. `/progress/` redirects
+there (hash kept), and the old homepage lives at `/old/`.
 
 No build step and no dependencies. Edit a file, reload.
 
 ```
-python3 -m http.server 8123     # then open http://localhost:8123/progress/
+python3 -m http.server 8123     # then open http://localhost:8123/
 npm test                        # unit tests, Node only
 node tests/browser.mjs          # end-to-end, needs Playwright and the server above
 ```
@@ -69,10 +69,10 @@ Every view has a URL. Keys: `k` kind, `t` tags, `y` years, `s` sort
 (`proud`, `recent`, `oldest`), `n` limit, `l` arrangement, `w` focused work.
 
 ```
-/progress/#k=ar              AR work, stepped forward
-/progress/#s=recent&n=4      the four most recent
-/progress/#l=timeline        everything by year
-/progress/#w=IH0204          open on one work
+/#k=ar                      AR work, stepped forward
+/#s=recent&n=4              the four most recent
+/#l=timeline                everything by year
+/#w=IH0204                  open on one work
 ```
 
 Add `?fresh` to ignore settings saved in the browser.

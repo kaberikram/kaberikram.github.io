@@ -11,7 +11,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const { chromium } = require('playwright')
 
-const BASE = process.env.BASE || 'http://localhost:8123/progress/'
+const BASE = process.env.BASE || 'http://localhost:8123/'
 const SAUCES = process.env.SAUCES || new URL('../sauces/', BASE).href
 const failures = []
 let checks = 0
