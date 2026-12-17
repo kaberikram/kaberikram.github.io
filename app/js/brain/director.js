@@ -41,6 +41,8 @@ export function createDirector({ content, board, camera, ticker }) {
   // where the camera has to stand to fit it. Settle the two against each other:
   // lay out, see where the camera lands, lay out again from there.
   function homeBoard(opts) {
+    // A phone opens close (see frameView), so space the cards as seen from there.
+    if (narrow()) return LAYOUTS.scatter(homeWorks, { ...opts, from: camera.zForScale(homeMinScale() * 1.28, 0) })
     let out = LAYOUTS.scatter(homeWorks, opts)
     for (let i = 0; i < 4; i++) {
       const cam = camera.fit(out.bounds, { inset, pad: 0.92, minScale: homeMinScale(), maxScale: 1.12, zRef: out.bounds.z })
