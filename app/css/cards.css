@@ -296,3 +296,8 @@ html[data-card="paper"] .card-cap { padding: 0 6px 2px; }
 /* Behind a picture's walls: dark, so the hairline where two walls meet reads
    as a shadowed corner and never as a bright crack. */
 .card:not(.is-words) .card-pic { background: #2b2824; }
+
+/* A card with no picture still reads as a window: its walls take the board's
+   own sky and sunset colours, so the room has depth before it has a work. */
+.card.is-words .pic-side { background: linear-gradient(135deg, #FBE3D8, #F7C4B4 55%, #DCE4F8); }
+.card.is-words .pic-back { box-shadow: inset 0 0 22px rgba(10, 8, 6, 0.12); }

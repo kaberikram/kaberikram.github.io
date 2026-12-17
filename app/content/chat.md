@@ -133,7 +133,9 @@ Q: what are you up to these days
 Q: what is your latest project
 Q: what have you been making lately
 Q: what are you building right now
-A: Right now I'm building Bisik, a pocket-sized AI creature with a round screen. It takes voice notes and shows them on my laptop as a little dashboard. I'm trying out the apps on a phone first, before the hardware.
+Q: what is squeak
+Q: tell me about squeak
+A: Right now I'm building Squeak, a pocket-sized AI creature with a round screen. It takes voice notes and shows them on my laptop as a little dashboard. I'm trying out the apps on a phone first, before the hardware.
 Show: what's most recent
 Next: What are you proudest of?
 Next: What is TIC Corp?
