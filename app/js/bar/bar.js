@@ -24,6 +24,7 @@ const LAYOUTS = [['scatter', 'a board'], ['grid', 'a grid'], ['timeline', 'a tim
 
 export function createBar({ content, director, mount, chat = null }) {
   mount.innerHTML = `
+    <button type="button" class="grab" aria-label="Make the chat smaller"><i></i></button>
     <div class="sec sec-talk"><div><div class="talk"><button type="button" class="talk-close" aria-label="Close the conversation">×</button><div id="b-talk" aria-live="polite"></div></div></div></div>
     <div class="sec sec-detail"><div id="b-detail"></div></div>
     <div class="sec sec-answer"><div id="b-answer"></div></div>
@@ -302,6 +303,7 @@ export function createBar({ content, director, mount, chat = null }) {
   input.addEventListener('scroll', () => { mirror.style.transform = `translateX(${-input.scrollLeft}px)` })
   input.addEventListener('focus', () => {
     mount.classList.add('is-open')
+    setLow(false)
     // Someone who opens the bar is likely to talk: start the model now.
     if (chat) chat.warm()
   })
@@ -597,6 +599,8 @@ export function createBar({ content, director, mount, chat = null }) {
     renderMenu()
     show('plan', isTyping && (!isTalk || planUseful))
     show('chips', mode === 'idle' || Boolean(blank) || (isTalk && !isTyping && chipsShown !== ''))
+    // A new kind of answer opens a collapsed sheet again.
+    if (lastMode && mode !== lastMode && mode !== 'typing') setLow(false)
     if (lastMode && mode !== lastMode && mode !== 'typing' && lastMode !== 'typing' && mode !== 'talk' && lastMode !== 'talk') cue('shape')
     lastMode = mode
     mount.dataset.mode = mode
@@ -615,15 +619,70 @@ export function createBar({ content, director, mount, chat = null }) {
     render()
   })
 
+  // ---- phones: the bar is a sheet on the bottom edge --------------------------
+  //
+  // The handle folds the sheet down to just the input and the suggestions, and
+  // opens it again; a drag on it does the same. While the keyboard is up, the
+  // sheet rides on top of it and shows only what is being typed, so nothing
+  // gets squeezed. The visual viewport is what the keyboard shrinks, so the
+  // sheet is pinned to that, not to the page.
+
+  const grab = $('.grab')
+  const root = document.documentElement
+  let low = false
+
+  function setLow(next) {
+    if (next === low) return
+    low = next
+    mount.classList.toggle('is-low', low)
+    grab.setAttribute('aria-label', low ? 'Make the chat bigger' : 'Make the chat smaller')
+  }
+
+  let dragFrom = null
+  grab.addEventListener('pointerdown', (e) => {
+    dragFrom = e.clientY
+    grab.setPointerCapture(e.pointerId)
+  })
+  grab.addEventListener('pointerup', (e) => {
+    if (dragFrom === null) return
+    const moved = e.clientY - dragFrom
+    dragFrom = null
+    if (moved > 24) setLow(true)
+    else if (moved < -24) setLow(false)
+    else setLow(!low)
+  })
+  grab.addEventListener('pointercancel', () => { dragFrom = null })
+
+  const vv = window.visualViewport
+  function followKeyboard() {
+    if (!vv) return
+    const layoutH = root.clientHeight
+    const under = Math.max(0, Math.round(layoutH - (vv.offsetTop + vv.height)))
+    root.style.setProperty('--vv-bottom', `${under}px`)
+    root.style.setProperty('--vv-left', `${Math.round(vv.offsetLeft)}px`)
+    root.style.setProperty('--vv-width', `${Math.round(vv.width)}px`)
+    root.classList.toggle('kb-open', document.activeElement === input && under > 80)
+  }
+  if (vv) {
+    vv.addEventListener('resize', followKeyboard)
+    vv.addEventListener('scroll', followKeyboard)
+    input.addEventListener('focus', () => setTimeout(followKeyboard, 60))
+    input.addEventListener('blur', () => setTimeout(followKeyboard, 60))
+    followKeyboard()
+  }
+
   // ---- keep the camera clear of the bar --------------------------------------
 
   function measure() {
-    return Math.round(mount.getBoundingClientRect().height + parseFloat(getComputedStyle(mount).bottom || '0') + 18)
+    if (root.classList.contains('kb-open')) return lastInset
+    const phone = matchMedia('(max-width: 700px)').matches
+    return Math.round(mount.getBoundingClientRect().height + (phone ? 12 : parseFloat(getComputedStyle(mount).bottom || '0') + 18))
   }
 
-  director.setInset({ bottom: measure() })
+  let lastInset = 104
+  lastInset = measure()
+  director.setInset({ bottom: lastInset })
   let settle = 0
-  let lastInset = measure()
   new ResizeObserver(() => {
     clearTimeout(settle)
     settle = setTimeout(() => {

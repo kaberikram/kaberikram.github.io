@@ -51,8 +51,12 @@ export function createDirector({ content, board, camera, ticker }) {
     return out
   }
 
+  // On a phone the cards stay big enough to read and to show their window
+  // (about two to the screen's width). Eight of them then do not fit at once,
+  // so the board opens close on the first one and the rest sit around it, the
+  // way it did when the phone had the whole board to show.
   function homeMinScale() {
-    return (narrow() ? 112 : 96) / CARD.w
+    return (narrow() ? Math.max(112, camera.view.w * 0.4) : 96) / CARD.w
   }
 
   // Cards the view leaves out (only when content names a home set) fade
