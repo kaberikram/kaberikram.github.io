@@ -31,7 +31,8 @@ test('content: every work is complete enough to place and show', () => {
   assert.deepEqual(ranks, works.map((_, i) => i + 1), 'proud ranks are 1..n with no repeats')
   for (const work of works) {
     assert.ok(work.title && work.line, `${work.id} has a title and a line`)
-    assert.ok(work.tags.includes(work.kind), `${work.id} is tagged with its own kind`)
+    const kind = content.kinds.find((k) => k.id === work.kind)
+    assert.ok(!kind.subs || kind.subs.some((sub) => sub.id === work.sub), `${work.id} sits in one of its group's sections`)
     assert.equal(work.year == null, work.when == null, `${work.id}: year and when agree`)
   }
 })
@@ -173,7 +174,8 @@ test('empty input does not throw', () => {
 test('command: unknown values are dropped, valid ones kept', () => {
   const cmd = sanitizeCommand({
     layout: 'sideways',
-    kind: 'ar',
+    kind: 'arxr',
+    all: true,
     tags: ['Reel', 'reel', 'nonsense', 42],
     years: ['2026', 2024],
     sort: 'recent',
@@ -183,7 +185,8 @@ test('command: unknown values are dropped, valid ones kept', () => {
   }, vocab)
   assert.deepEqual(cmd, {
     layout: 'scatter',
-    kind: 'ar',
+    all: true,
+    kind: 'arxr',
     tags: ['reel'],
     years: [2024, 2026],
     sort: 'recent',
@@ -203,6 +206,8 @@ test('command: survives a trip through the URL', () => {
     {},
     { layout: 'grid' },
     { kind: 'web', sort: 'recent', limit: 5 },
+    { all: true },
+    { all: true, layout: 'timeline' },
     { tags: ['game', 'web'], years: [2025, 2026], layout: 'timeline' },
     { focus: 'IH0306' },
     { tags: ['google maps'], focus: 'IH0101' },
@@ -217,28 +222,30 @@ test('command: survives a trip through the URL', () => {
 })
 
 test('command: select filters and orders', () => {
-  const ar = select(works, sanitizeCommand({ kind: 'ar' }, vocab))
-  assert.deepEqual(ar.map((work) => work.id), ['IH0101', 'IH0104', 'IH0103', 'IH0102', 'IH0105', 'IH0106', 'IH0107'])
+  const ar = select(works, sanitizeCommand({ kind: 'arxr' }, vocab))
+  assert.deepEqual(ar.map((work) => work.id), ['IH0101', 'IH0204', 'IH0104', 'IH0102', 'IH0201', 'IH0105', 'IH0107'])
 
   const recent = select(works, sanitizeCommand({ sort: 'recent', limit: 3 }, vocab))
-  assert.deepEqual(recent.map((work) => work.id), ['IH0205', 'IH0315', 'IH0204'])
+  assert.deepEqual(recent.map((work) => work.id), ['IH0404', 'IH0316', 'IH0315'])
 
   const oldest = select(works, sanitizeCommand({ sort: 'oldest' }, vocab))
   assert.equal(oldest[0].id, 'IH0103')
   assert.equal(oldest[oldest.length - 1].year, null, 'undated works come last')
 
   const games = select(works, sanitizeCommand({ tags: ['game'] }, vocab))
-  assert.deepEqual(games.map((work) => work.id).sort(), ['IH0201'])
+  assert.deepEqual(games.map((work) => work.id).sort(), ['IH0201', 'IH0316'])
 
   const y2025 = select(works, sanitizeCommand({ years: [2025, 2025] }, vocab))
   assert.ok(y2025.length === 2 && y2025.every((work) => work.year === 2025))
 })
 
 test('command: focus alone does not count as a different view', () => {
-  const a = sanitizeCommand({ kind: 'ar' }, vocab)
-  const b = sanitizeCommand({ kind: 'ar', focus: 'IH0102' }, vocab)
+  const a = sanitizeCommand({ kind: 'arxr' }, vocab)
+  const b = sanitizeCommand({ kind: 'arxr', focus: 'IH0102' }, vocab)
   assert.ok(sameView(a, b))
-  assert.ok(!sameView(a, sanitizeCommand({ kind: 'xr' }, vocab)))
+  assert.ok(!sameView(a, sanitizeCommand({ kind: 'web' }, vocab)))
+  assert.ok(!sameView(HOME, sanitizeCommand({ all: true }, vocab)))
+  assert.ok(hasFilter(sanitizeCommand({ all: true }, vocab)))
   assert.ok(hasFilter(a))
   assert.ok(!hasFilter(sanitizeCommand({ layout: 'grid', sort: 'recent' }, vocab)))
 })

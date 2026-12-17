@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>squeak, a small play version</title>
+<style>
+  @font-face { font-family: Allo; src: url("../fonts/allo/Allo.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --peach: #f6d9c8; --ink: #2a2420; --soft: rgba(42, 36, 32, 0.55); }
+  html, body { margin: 0; height: 100%; overflow: hidden; color: var(--ink); font: 500 14px/1.35 Allo, Helvetica, sans-serif; }
+  body { background: radial-gradient(120% 90% at 50% 110%, #f3b48f 0%, #f6d9c8 45%, #ecebf3 100%); display: grid; grid-template-rows: auto 1fr auto; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px 0; }
+  .where { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255,255,255,0.5); }
+  .where button { height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--soft); font: inherit; cursor: pointer; }
+  .where button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  .said { font-size: 12px; color: var(--soft); }
+  main { position: relative; display: grid; place-items: center; }
+
+  /* Squeak itself, who hops between places */
+  .squeak { position: absolute; width: 132px; height: 132px; transition: transform 0.7s cubic-bezier(.3,1.5,.5,1), width 0.5s, height 0.5s; z-index: 2; }
+  .squeak img { width: 100%; height: 100%; filter: drop-shadow(0 14px 18px rgba(160, 80, 40, 0.25)); }
+  .squeak.listen img { animation: bob 0.5s ease-in-out infinite alternate; }
+  .squeak.hop img { animation: hop 0.6s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes bob { to { transform: translateY(-5px) scale(1.04); } }
+  @keyframes hop { 40% { transform: translateY(-36px) scale(0.92, 1.08); } }
+  .bubble { position: absolute; top: -12px; left: 50%; transform: translate(-50%, -100%); white-space: nowrap; padding: 6px 10px; border-radius: 12px; background: #fff; font-size: 12px; opacity: 0; transition: opacity 0.25s; }
+  .bubble.on { opacity: 1; }
+
+  /* Three places a note can live */
+  .scene { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+  .scene.on { opacity: 1; pointer-events: auto; }
+  .phone { width: 200px; height: 330px; border-radius: 34px; background: linear-gradient(#f1eef6, #f8e2d4); box-shadow: 0 0 0 7px #fff, 0 20px 40px rgba(0,0,0,0.12); padding: 52px 18px 18px; box-sizing: border-box; overflow: hidden; }
+  .phone h4, .mac h4 { margin: 0; font-size: 24px; font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+  .phone .sub, .mac .sub { margin: 6px 0 12px; font-size: 11px; color: var(--soft); }
+  .phone ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .phone li { font-size: 13px; }
+  .phone li small, .mac li small { display: block; font-size: 10px; color: var(--soft); }
+  .mac { width: min(520px, 86%); height: 260px; border-radius: 14px; background: linear-gradient(135deg, #eeedf4, #f9dccb); box-shadow: 0 0 0 6px #fff, 0 22px 40px rgba(0,0,0,0.12); padding: 18px 22px; box-sizing: border-box; position: relative; overflow: hidden; }
+  .mac ul { list-style: none; margin: 0; padding: 0; }
+  .mac li { position: absolute; max-width: 44%; font-size: 15px; transition: all 0.5s; }
+  .pocket .ring { width: 170px; height: 170px; border-radius: 50%; background: #111; box-shadow: 0 0 0 16px #f0a77c, 0 0 0 18px #e98d5d, 0 24px 40px rgba(160,80,40,0.25); display: grid; place-items: center; text-align: center; color: #fff; padding: 26px; box-sizing: border-box; font-size: 13px; }
+  .pocket .ring small { display: block; margin-top: 6px; color: rgba(255,255,255,0.5); font-size: 10px; }
+
+  footer { display: flex; gap: 8px; padding: 0 14px 14px; align-items: center; }
+  input { flex: 1; min-width: 0; height: 42px; padding: 0 14px; border: 0; border-radius: 14px; background: rgba(255,255,255,0.75); color: var(--ink); font: inherit; outline: none; }
+  input::placeholder { color: var(--soft); }
+  .hold { flex: none; height: 42px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--ink); color: #fff; font: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .hold.down { background: #e8663f; transform: scale(0.97); }
+</style>
+</head>
+<body>
+<header>
+  <div class="where" role="tablist" aria-label="Where squeak is">
+    <button type="button" data-at="pocket" class="on">pocket</button>
+    <button type="button" data-at="phone">phone</button>
+    <button type="button" data-at="mac">mac</button>
+  </div>
+  <span class="said" id="count">kept 0 notes</span>
+</header>
+<main>
+  <div class="scene pocket on" data-scene="pocket"><div class="ring" id="ring">hold the button and whisper.<small>it keeps it.</small></div></div>
+  <div class="scene" data-scene="phone"><div class="phone"><h4>back<br>together</h4><p class="sub" id="psub">squeak kept 0 notes while you were apart.</p><ul id="plist"></ul></div></div>
+  <div class="scene" data-scene="mac"><div class="mac"><h4 id="day">today</h4><p class="sub">the mac is the heart while it is open.</p><ul id="mlist"></ul></div></div>
+  <div class="squeak" id="sq"><span class="bubble" id="bub">squeak. it heard that.</span><img src="assets/squeak-happy.png" alt="squeak, a small round creature"></div>
+</main>
+<footer>
+  <input id="note" maxlength="60" placeholder="type what you'd whisper" aria-label="A note for squeak">
+  <button type="button" class="hold" id="hold">hold to whisper</button>
+</footer>
+<script>
+  // A toy, not the product: nothing leaves this page, and the notes go when
+  // you close it. Squeak keeps what you tell it and hops to the screen you pick.
+  const notes = []
+  const starters = ['dentist, thursday at 4pm', 'buy more cheese', 'call mum back', 'nasi lemak by the lake']
+  let where = 'pocket'
+  const sq = document.getElementById('sq')
+  const bub = document.getElementById('bub')
+  const input = document.getElementById('note')
+  const hold = document.getElementById('hold')
+  const time = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  document.getElementById('day').textContent = new Date().toLocaleDateString([], { weekday: 'long' }).toLowerCase()
+
+  function spot() {
+    const box = document.querySelector('main').getBoundingClientRect()
+    const size = { pocket: 70, phone: 92, mac: 84 }[where]
+    sq.style.width = sq.style.height = `${size}px`
+    const pos = {
+      pocket: [box.width / 2 - size / 2 + 96, box.height / 2 - size / 2 - 84],
+      phone: [box.width / 2 + 74, box.height / 2 + 96],
+      mac: [box.width / 2 + Math.min(260, box.width * 0.43) - size, box.height / 2 + 70],
+    }[where]
+    sq.style.transform = `translate(${pos[0]}px, ${pos[1]}px)`
+    sq.style.left = sq.style.top = '0'
+  }
+
+  function render() {
+    document.getElementById('count').textContent = `kept ${notes.length} note${notes.length === 1 ? '' : 's'}`
+    const last = notes[notes.length - 1]
+    document.getElementById('ring').innerHTML = last
+      ? `"${escape(last.text)}"<small>${last.at} · kept</small>`
+      : 'hold the button and whisper.<small>it keeps it.</small>'
+    document.getElementById('psub').textContent = `squeak kept ${notes.length} note${notes.length === 1 ? '' : 's'} while you were apart.`
+    document.getElementById('plist').innerHTML = notes.slice(-5).reverse()
+      .map((n) => `<li>${escape(n.text)}<small>${n.at}</small></li>`).join('')
+    const places = [[6, 46], [52, 22], [30, 66], [62, 58], [8, 76]]
+    document.getElementById('mlist').innerHTML = notes.slice(-5).reverse()
+      .map((n, i) => `<li style="left:${places[i][0]}%;top:${places[i][1]}%">"${escape(n.text)}"<small>${n.at} · whispered</small></li>`).join('')
+  }
+  function escape(s) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])) }
+
+  function say(text) {
+    bub.textContent = text
+    bub.classList.add('on')
+    clearTimeout(say.t)
+    say.t = setTimeout(() => bub.classList.remove('on'), 1800)
+  }
+
+  function press() {
+    hold.classList.add('down')
+    sq.classList.add('listen')
+    hold.textContent = 'listening…'
+  }
+  function release() {
+    if (!hold.classList.contains('down')) return
+    hold.classList.remove('down')
+    sq.classList.remove('listen')
+    hold.textContent = 'hold to whisper'
+    const text = input.value.trim() || starters[notes.length % starters.length]
+    notes.push({ text, at: time() })
+    input.value = ''
+    render()
+    say('squeak. it heard that.')
+  }
+  hold.addEventListener('pointerdown', (e) => { hold.setPointerCapture(e.pointerId); press() })
+  hold.addEventListener('pointerup', release)
+  hold.addEventListener('pointercancel', release)
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { press(); setTimeout(release, 350) } })
+
+  for (const b of document.querySelectorAll('[data-at]')) {
+    b.addEventListener('click', () => {
+      if (b.dataset.at === where) return
+      where = b.dataset.at
+      document.querySelectorAll('[data-at]').forEach((x) => x.classList.toggle('on', x === b))
+      document.querySelectorAll('.scene').forEach((s) => s.classList.toggle('on', s.dataset.scene === where))
+      sq.classList.remove('hop'); void sq.offsetWidth; sq.classList.add('hop')
+      spot()
+      say({ pocket: 'back in your pocket.', phone: notes.length ? `kept ${notes.length} for you.` : 'nothing yet. tell me something.', mac: 'on the big screen now.' }[where])
+    })
+  }
+  addEventListener('resize', spot)
+  render()
+  spot()
+</script>
+</body>
+</html>

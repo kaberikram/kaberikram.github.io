@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame stack, in the browser</title>
+<style>
+  @font-face { font-family: Allo; src: url("../fonts/allo/Allo.woff2") format("woff2"); font-weight: 100 900; }
+  html, body { margin: 0; height: 100%; background: #0e0d0c; color: #f4f1ec; font: 500 13px/1.3 Allo, Helvetica, sans-serif; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .room { position: absolute; inset: 0 0 64px; perspective: 900px; perspective-origin: 50% 30%; }
+  .stack { position: absolute; left: 50%; top: 52%; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-28deg); transition: transform 0.6s cubic-bezier(.2,.8,.2,1); }
+  .slice {
+    position: absolute; width: 240px; height: 135px; left: -120px; top: -67px;
+    background: url("assets/stack.jpg") no-repeat; background-size: 240px auto;
+    border-radius: 4px; opacity: 0.16; transition: opacity 0.18s, filter 0.18s, box-shadow 0.18s;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.18);
+  }
+  .slice.near { opacity: 0.5; }
+  .slice.on { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 28px rgba(255,255,255,0.35); }
+  .flat .stack { transform: rotateX(0) rotateZ(0); }
+  .flat .slice:not(.on) { opacity: 0; }
+  .strip { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 36px; display: flex; align-items: center; gap: 10px; }
+  .track { position: relative; flex: 1; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.08); overflow: hidden; cursor: ew-resize; }
+  .ticks { position: absolute; inset: 0; display: flex; }
+  .ticks i { flex: 1; border-right: 1px solid rgba(255,255,255,0.08); }
+  .head { position: absolute; top: 3px; bottom: 3px; width: 6px; margin-left: -3px; border-radius: 3px; background: #fff; box-shadow: 0 0 12px rgba(255,255,255,0.6); }
+  button { flex: none; height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: rgba(255,255,255,0.12); color: #fff; font: inherit; cursor: pointer; }
+  button:hover { background: rgba(255,255,255,0.2); }
+  .hint { position: absolute; top: 12px; left: 14px; right: 14px; color: rgba(244,241,236,0.62); font-size: 12px; }
+  .hint b { color: #fff; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="hint"><b>Drag along the strip</b> to scrub through time. Each card is one frame of a 10 second clip.</div>
+<div class="room"><div class="stack" id="stack"></div></div>
+<div class="strip">
+  <button id="play" type="button" aria-label="Play">Play</button>
+  <div class="track" id="track" role="slider" aria-label="Frame" tabindex="0"><div class="ticks" id="ticks"></div><div class="head" id="head"></div></div>
+  <button id="view" type="button">Flatten</button>
+</div>
+<script>
+  const N = 36
+  const GAP = 9
+  const stack = document.getElementById('stack')
+  const ticks = document.getElementById('ticks')
+  const head = document.getElementById('head')
+  const track = document.getElementById('track')
+  const slices = []
+  for (let i = 0; i < N; i++) {
+    const s = document.createElement('div')
+    s.className = 'slice'
+    s.style.backgroundPosition = `0 ${-i * 135}px`
+    s.style.transform = `translateZ(${(i - N / 2) * GAP}px)`
+    stack.appendChild(s)
+    slices.push(s)
+    ticks.appendChild(document.createElement('i'))
+  }
+  let at = 0
+  let playing = true
+  let last = 0
+  function show(t) {
+    at = Math.max(0, Math.min(N - 1, t))
+    const k = Math.round(at)
+    slices.forEach((s, i) => {
+      s.classList.toggle('on', i === k)
+      s.classList.toggle('near', Math.abs(i - k) <= 2 && i !== k)
+    })
+    head.style.left = `${(at / (N - 1)) * 100}%`
+    track.setAttribute('aria-valuenow', String(k + 1))
+  }
+  function fromPointer(e) {
+    const r = track.getBoundingClientRect()
+    show(((e.clientX - r.left) / r.width) * (N - 1))
+  }
+  track.addEventListener('pointerdown', (e) => {
+    playing = false
+    document.getElementById('play').textContent = 'Play'
+    track.setPointerCapture(e.pointerId)
+    fromPointer(e)
+    track.onpointermove = fromPointer
+  })
+  track.addEventListener('pointerup', () => { track.onpointermove = null })
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(Math.round(at) + 1)
+    if (e.key === 'ArrowLeft') show(Math.round(at) - 1)
+  })
+  document.getElementById('play').addEventListener('click', (e) => {
+    playing = !playing
+    e.target.textContent = playing ? 'Pause' : 'Play'
+  })
+  document.getElementById('view').addEventListener('click', (e) => {
+    const flat = document.body.classList.toggle('flat')
+    e.target.textContent = flat ? 'Stack' : 'Flatten'
+  })
+  // Drag on the room to turn the stack a little.
+  let turn = -28
+  const room = document.querySelector('.room')
+  room.addEventListener('pointermove', (e) => {
+    if (document.body.classList.contains('flat')) return
+    const x = e.clientX / innerWidth - 0.5
+    turn = -28 + x * 30
+    stack.style.transform = `rotateX(58deg) rotateZ(${turn}deg)`
+  })
+  function tick(now) {
+    if (playing && now - last > 1000 / 9) {
+      last = now
+      show((Math.round(at) + 1) % N)
+    }
+    requestAnimationFrame(tick)
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) playing = false
+  document.getElementById('play').textContent = playing ? 'Pause' : 'Play'
+  show(0)
+  requestAnimationFrame(tick)
+</script>
+</body>
+</html>

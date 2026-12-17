@@ -521,11 +521,34 @@ export function createBar({ content, director, mount, chat = null }) {
     const act = target.dataset.act
     if (act === 'case') {
       const work = content.byId.get(director.getState().focus)
-      if (work) openCase(work, { kindLabel: kindLabel(work.kind) })
+      if (work) showCase(work)
     } else if (act === 'close') director.back()
     else if (act === 'next') director.next(1)
     else if (act === 'prev') director.next(-1)
   })
+
+  // A case study, with the next one in proud order: the home set loops among
+  // itself, everything else walks on through the rest.
+  function showCase(work) {
+    const home = Array.isArray(content.home) ? content.home : []
+    const order = home.includes(work.id)
+      ? home
+      : [...content.works].sort((a, b) => a.proud - b.proud).map((w) => w.id).filter((id) => !home.includes(id))
+    const at = order.indexOf(work.id)
+    const kind = content.kindById.get(work.kind)
+    const sub = kind && kind.subs ? kind.subs.find((s) => s.id === work.sub) : null
+    openCase(work, {
+      kindLabel: kindLabel(work.kind),
+      subLabel: sub ? sub.label : '',
+      nextOf: () => (order.length > 1 ? content.byId.get(order[(at + 1) % order.length]) : null),
+      open: (id) => {
+        const next = content.byId.get(id)
+        if (!next) return
+        director.focus(id)
+        showCase(next)
+      },
+    })
+  }
 
   // ---- chips ----------------------------------------------------------------
 

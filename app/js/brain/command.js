@@ -15,6 +15,9 @@ export const HOME = Object.freeze({
   sort: null,
   limit: null,
   query: null,
+  // Everything, past the home set. Only for content that names a home set and
+  // says visitors may see all of it (content.everything).
+  all: false,
   focus: null,
 })
 
@@ -26,6 +29,7 @@ export function vocabOf(content) {
     tags: new Set(content.works.flatMap((work) => work.tags)),
     // Free-text search, for content that brings its own (the /sauces/ page).
     search: typeof content.search === 'function',
+    everything: content.everything === true,
   }
 }
 
@@ -68,6 +72,8 @@ export function sanitizeCommand(raw, vocab) {
     if (query) next.query = query
   }
 
+  if (vocab.everything && input.all === true) next.all = true
+
   if (input.focus === 'first') next.focus = 'first'
   else if (typeof input.focus === 'string' && vocab.ids.has(input.focus)) next.focus = input.focus
 
@@ -75,7 +81,7 @@ export function sanitizeCommand(raw, vocab) {
 }
 
 export function hasFilter(cmd) {
-  return Boolean(cmd.kind || cmd.tags.length || cmd.years || cmd.limit || cmd.query)
+  return Boolean(cmd.all || cmd.kind || cmd.tags.length || cmd.years || cmd.limit || cmd.query)
 }
 
 // True when two Commands show the same cards in the same arrangement.
@@ -123,6 +129,7 @@ export function select(works, cmd, search = null) {
 // Home is the empty hash.
 export function toHash(cmd) {
   const parts = []
+  if (cmd.all) parts.push('a=1')
   if (cmd.kind) parts.push(`k=${encodeURIComponent(cmd.kind)}`)
   if (cmd.tags.length) parts.push(`t=${cmd.tags.map(encodeURIComponent).join(',')}`)
   if (cmd.years) parts.push(`y=${cmd.years[0]}-${cmd.years[1]}`)
@@ -147,7 +154,8 @@ export function fromHash(hash, vocab) {
     } catch {
       continue
     }
-    if (key === 'k') raw.kind = value
+    if (key === 'a') raw.all = value === '1'
+    else if (key === 'k') raw.kind = value
     else if (key === 't') raw.tags = value.split(',')
     else if (key === 'y') raw.years = value.split('-')
     else if (key === 's') raw.sort = value

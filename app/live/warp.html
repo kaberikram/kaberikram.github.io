@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depth Warp, a small version</title>
+<style>
+  @font-face { font-family: Allo; src: url("../fonts/allo/Allo.woff2") format("woff2"); font-weight: 100 900; }
+  html, body { margin: 0; height: 100%; background: #0e0d0c; color: #f4f1ec; font: 500 13px/1.3 Allo, Helvetica, sans-serif; overflow: hidden; touch-action: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .hint { position: absolute; left: 14px; bottom: 12px; right: 14px; display: flex; justify-content: space-between; gap: 12px; pointer-events: none; color: rgba(244,241,236,0.75); font-size: 12px; }
+  .hint b { color: #fff; font-weight: 600; }
+  .tabs { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; }
+  button { height: 30px; padding: 0 11px; border: 0; border-radius: 9px; background: rgba(0,0,0,0.45); color: #fff; font: inherit; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  button.on { background: #fff; color: #111; }
+  .fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="tabs"><button type="button" class="on" data-view="0">Photo</button><button type="button" data-view="1">Depth</button></div>
+<div class="hint"><span><b>Drag across the photo</b> to stretch it. The nearer something is, the further it pulls.</span><span>Photo: TIC Corp.</span></div>
+<script>
+  const canvas = document.getElementById('c')
+  const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: false })
+  if (!gl) {
+    document.body.insertAdjacentHTML('beforeend', '<div class="fallback">This browser has no WebGL, so here is the photo as it is.<br><img src="assets/warp-color.jpg" style="max-width:100%;margin-top:12px;border-radius:10px"></div>')
+    throw new Error('no webgl')
+  }
+  const vs = `attribute vec2 p; varying vec2 uv; void main(){ uv = p * 0.5 + 0.5; uv.y = 1.0 - uv.y; gl_Position = vec4(p, 0.0, 1.0); }`
+  const fs = `precision mediump float;
+    varying vec2 uv;
+    uniform sampler2D color; uniform sampler2D depth;
+    uniform vec2 pull; uniform vec2 at; uniform float aspect; uniform float cover; uniform float view;
+    vec2 fit(vec2 q){ // cover-fit the 1.6:1 photo into the canvas
+      vec2 c = q - 0.5;
+      if (aspect > cover) c.y *= cover / aspect; else c.x *= aspect / cover;
+      return c + 0.5;
+    }
+    void main(){
+      vec2 q = fit(uv);
+      float near = texture2D(depth, q).r;
+      // Pull hardest where you grabbed, and where things are near.
+      vec2 d = (q - at) * vec2(cover, 1.0);
+      float reach = exp(-dot(d, d) * 5.0);
+      vec4 acc = vec4(0.0);
+      float wsum = 0.0;
+      for (int i = 0; i < 18; i++) {
+        float t = float(i) / 17.0;
+        vec2 s = q - pull * t * reach * (0.25 + near);
+        float z = texture2D(depth, s).r;
+        float w = 0.4 + z;
+        acc += (view > 0.5 ? vec4(vec3(z), 1.0) : texture2D(color, s)) * w;
+        wsum += w;
+      }
+      gl_FragColor = vec4(acc.rgb / wsum, 1.0);
+    }`
+  function shader(type, src) {
+    const s = gl.createShader(type)
+    gl.shaderSource(s, src)
+    gl.compileShader(s)
+    return s
+  }
+  const prog = gl.createProgram()
+  gl.attachShader(prog, shader(gl.VERTEX_SHADER, vs))
+  gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, fs))
+  gl.linkProgram(prog)
+  gl.useProgram(prog)
+  const buf = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW)
+  const loc = gl.getAttribLocation(prog, 'p')
+  gl.enableVertexAttribArray(loc)
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+  const u = (n) => gl.getUniformLocation(prog, n)
+
+  function texture(unit, src) {
+    return new Promise((resolve) => {
+      const img = new Image()
+      img.onload = () => {
+        const t = gl.createTexture()
+        gl.activeTexture(gl.TEXTURE0 + unit)
+        gl.bindTexture(gl.TEXTURE_2D, t)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+        resolve()
+      }
+      img.src = src
+    })
+  }
+
+  let pull = [0, 0]
+  let target = [0, 0]
+  let at = [0.5, 0.45]
+  let start = null
+  let view = 0
+  let idle = 0
+
+  function size() {
+    const dpr = Math.min(devicePixelRatio || 1, 2)
+    canvas.width = Math.round(innerWidth * dpr)
+    canvas.height = Math.round(innerHeight * dpr)
+    gl.viewport(0, 0, canvas.width, canvas.height)
+  }
+  addEventListener('resize', size)
+
+  function point(e) {
+    const r = canvas.getBoundingClientRect()
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.setPointerCapture(e.pointerId)
+    start = point(e)
+    at = start
+    idle = -1
+  })
+  canvas.addEventListener('pointermove', (e) => {
+    if (!start) return
+    const p = point(e)
+    target = [(p[0] - start[0]) * 0.9, (p[1] - start[1]) * 0.9]
+  })
+  const end = () => { start = null; target = [0, 0]; idle = 0 }
+  canvas.addEventListener('pointerup', end)
+  canvas.addEventListener('pointercancel', end)
+  for (const b of document.querySelectorAll('[data-view]')) {
+    b.addEventListener('click', () => {
+      view = Number(b.dataset.view)
+      document.querySelectorAll('[data-view]').forEach((x) => x.classList.toggle('on', x === b))
+    })
+  }
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let vel = [0, 0]
+  function frame(now) {
+    // Springy return, with a small wobble, like the real one.
+    for (let i = 0; i < 2; i++) {
+      vel[i] += (target[i] - pull[i]) * 0.16
+      vel[i] *= 0.72
+      pull[i] += vel[i]
+    }
+    // Left alone, it breathes a little so you can see it is alive.
+    if (idle >= 0 && !still) {
+      idle += 1
+      if (idle > 90) target = [Math.sin(now / 900) * 0.07, Math.cos(now / 1300) * 0.03]
+    }
+    gl.uniform2f(u('pull'), pull[0], pull[1])
+    gl.uniform2f(u('at'), at[0], at[1])
+    gl.uniform1f(u('aspect'), canvas.width / canvas.height)
+    gl.uniform1f(u('cover'), 1.6)
+    gl.uniform1f(u('view'), view)
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
+    requestAnimationFrame(frame)
+  }
+  size()
+  Promise.all([texture(0, 'assets/warp-color.jpg'), texture(1, 'assets/warp-depth.jpg')]).then(() => {
+    gl.uniform1i(u('color'), 0)
+    gl.uniform1i(u('depth'), 1)
+    requestAnimationFrame(frame)
+  })
+</script>
+</body>
+</html>

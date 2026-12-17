@@ -13,22 +13,28 @@ const vocab = vocabOf(content)
 
 // text -> the parts of the Command that must come out. Anything not listed is not checked.
 const CASES = [
-  ['show me your proudest work', { sort: 'proud', limit: 5, focus: 'first' }],
+  ['show me your proudest work', { sort: 'proud', limit: 8, focus: 'first' }],
   ['Show me your best stuff', { sort: 'proud' }],
   ["what's most recent?", { sort: 'recent', focus: 'first' }],
   ['latest', { sort: 'recent' }],
-  ['top 3 AR', { sort: 'proud', kind: 'ar', limit: 3 }],
-  ['just the AR work', { kind: 'ar', focus: null }],
-  ['mixed reality', { kind: 'xr' }],
-  ['quest games', { kind: 'xr', tags: ['game'] }],
+  ['top 3 AR', { sort: 'proud', kind: 'arxr', limit: 3 }],
+  ['just the AR work', { kind: 'arxr', focus: null }],
+  ['mixed reality', { kind: 'arxr' }],
+  ['quest games', { tags: ['game', 'quest'] }],
+  ['tiny experiments', { kind: 'tiny' }],
+  ['web & brands', { kind: 'web' }],
+  ['show me everything', { all: true, kind: null }],
+  ['dimensional', { focus: 'IH0204' }],
   ['anything for the web in 2026', { kind: 'web', years: [2026, 2026] }],
   ['everything by year', { layout: 'timeline' }],
   ['the timeline please', { layout: 'timeline' }],
   ['grid', { layout: 'grid' }],
   ['pile it up', { layout: 'stack' }],
-  ['show everything', { layout: 'scatter', kind: null }],
+  ['show everything', { layout: 'scatter', all: true, kind: null }],
   ['spectacles', { tags: ['spectacles'] }],
-  ['frame capture', { focus: 'IH0205' }],
+  ['frame capture', { focus: 'IH0204' }],
+  ['squeak', { focus: 'IH0404' }],
+  ['lajak', { focus: 'IH0316' }],
   ['Reality to bend', { focus: 'IH0204' }],
   ['dreampop', { focus: 'IH0201' }],
   ['menu translator', { focus: 'IH0104' }],
@@ -86,8 +92,8 @@ test('parse: never produces a Command that selects nothing for these asks', () =
 })
 
 test('describe: speaks as the owner and counts honestly', () => {
-  assert.equal(describe(parse('top 3 AR', content), content), 'Showing my proudest AR / Lenses work, top 3')
-  assert.equal(describe(parse('just the AR work', content), content), 'Showing my AR / Lenses work, 7 pieces')
-  assert.equal(describe(parse('frame capture', content), content), 'Going to Frame capture')
+  assert.equal(describe(parse('top 3 AR', content), content), 'Showing my proudest AR & XR work, top 3')
+  assert.equal(describe(parse('just the AR work', content), content), 'Showing my AR & XR work, 7 pieces')
+  assert.equal(describe(parse('frame capture', content), content), 'Going to Reality to bend')
   assert.equal(describe(parse('everything by year', content), content), 'Showing my work, all of it, 20 pieces, as a timeline')
 })

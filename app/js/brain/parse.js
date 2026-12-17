@@ -16,13 +16,16 @@ export const LEXICON = {
     grid: ['grid', 'tidy', 'neat', 'organised', 'organized', 'rows'],
     timeline: ['timeline', 'chronological', 'chronologically', 'history', 'over time', 'by year', 'by date', 'by time'],
     stack: ['stack', 'pile'],
-    scatter: ['everything', 'all', 'all of it', 'overview', 'board', 'messy', 'home', 'reset', 'start over', 'show all'],
+    scatter: ['overview', 'board', 'messy', 'home', 'reset', 'start over'],
+  },
+  // Past the home set: every piece, not only the best few.
+  all: {
+    all: ['everything', 'all', 'all of it', 'show all', 'the rest', 'every project', 'all projects', 'all work', 'more work', 'see more', 'see everything'],
   },
   kind: {
-    ar: ['ar', 'augmented reality', 'lens', 'lenses'],
-    xr: ['xr', 'vr', 'mr', 'mixed reality', 'quest', 'meta', 'headset', 'immersive'],
-    web: ['web', 'website', 'websites', 'creative dev', 'creative coding', 'browser', 'site', 'sites'],
-    product: ['product', 'ui', 'ux', 'design', 'designer', 'interface', 'app', 'apps'],
+    arxr: ['ar', 'xr', 'ar xr', 'ar and xr', 'ar/xr', 'spatial', 'mixed reality', 'augmented reality', 'virtual reality', 'headset', 'immersive', 'vr', 'mr'],
+    web: ['web', 'website', 'websites', 'creative dev', 'creative coding', 'browser', 'site', 'sites', 'web brands', 'web and brands', 'brands'],
+    tiny: ['tiny experiments', 'tiny', 'experiments', 'experiment', 'side projects', 'toys', 'playground', 'small things', 'little things'],
   },
   panel: {
     about: ['about', 'who are you', 'who is ikram', 'bio', 'yourself', 'your story', 'background', 'introduce'],
@@ -33,6 +36,9 @@ export const LEXICON = {
 // Words that carry no request. They are understood (and ignored) so a
 // sentence made only of them is treated as chat, not as a command.
 const FILLER = new Set(['show', 'me', 'your', 'my', 'the', 'of', 'work', 'works', 'projects', 'project', 'stuff', 'things', 'please', 'what', 'have', 'you', 'done', 'made', 'a', 'an', 'in', 'and', 'some', 'just', 'only', 'most', 'is', 'are', 'do', 'how', 'can', 'i', 'to', 'see', 'look', 'at', 'with', 'for', 'whats', 'any', 'pieces', 'piece'])
+
+// "Show me your proudest work" brings up this many: the home board's set.
+const PROUD_COUNT = 8
 
 const NUMBER_WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 }
 
@@ -52,8 +58,12 @@ function indexOf(content) {
   }
 
   // Full titles first: "Reality to bend" is a work, not three loose words.
-  for (const work of content.works) add(work.title.toLowerCase().replace(/[.]+$/, ''), { type: 'work', value: work.id })
-  for (const type of ['sort', 'layout', 'kind', 'panel']) {
+  for (const work of content.works) {
+    add(work.title.toLowerCase().replace(/[.]+$/, ''), { type: 'work', value: work.id })
+    // Older names and pieces folded into one entry still find it.
+    for (const alias of work.aliases || []) add(alias.toLowerCase(), { type: 'work', value: work.id })
+  }
+  for (const type of ['sort', 'layout', 'all', 'kind', 'panel']) {
     for (const [value, words] of Object.entries(LEXICON[type])) {
       for (const word of words) add(word, { type, value })
     }
@@ -130,6 +140,7 @@ export function parse(text, content) {
   for (const item of found) {
     if (item.type === 'sort' && !command.sort) command.sort = item.value
     else if (item.type === 'layout' && (!layout || layout === 'scatter')) layout = item.value
+    else if (item.type === 'all') command.all = true
     else if (item.type === 'kind' && !command.kind) command.kind = item.value
     else if (item.type === 'tag') command.tags.push(item.value)
     else if (item.type === 'years') command.years = command.years ? [Math.min(command.years[0], item.value[0]), Math.max(command.years[1], item.value[1])] : item.value
@@ -144,7 +155,7 @@ export function parse(text, content) {
     // Naming one work goes straight to it; anything else typed is ignored.
     command.focus = workId
   } else if (command.sort) {
-    if (!explicitLimit) command.limit = 5
+    if (!explicitLimit) command.limit = PROUD_COUNT
     command.focus = 'first'
   }
 
@@ -173,7 +184,7 @@ export function describe(result, content) {
   if (c.sort) parts.push(SORT_TEXT[c.sort])
   if (c.kind) parts.push(content.kindById.get(c.kind).label)
   if (c.tags.length) parts.push(c.tags.join(' '))
-  parts.push(c.kind || c.sort || c.tags.length ? 'work' : 'work, all of it')
+  parts.push(c.kind || c.sort || c.tags.length ? 'work' : c.all ? 'work, all of it' : 'best work')
   if (c.years) parts.push(c.years[0] === c.years[1] ? `from ${c.years[0]}` : `from ${c.years[0]} to ${c.years[1]}`)
   let line = parts.join(' ')
   if (count === 0) return 'Nothing matches that, so I would show everything'
@@ -185,7 +196,9 @@ export function describe(result, content) {
 export const SUGGESTIONS = [
   'Show me your proudest work',
   "What's most recent?",
-  'Just the AR work',
+  'AR & XR',
+  'Web & brands',
+  'Tiny experiments',
   'Everything by year',
   'Who are you?',
   'How do I reach you?',

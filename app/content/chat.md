@@ -119,8 +119,8 @@ Q: show me your proudest work
 Q: show me your best work
 Q: what are your top five
 Q: what should I look at first
-A: Reality to bend is my favourite. I'd been wanting to recreate this effect from Spike Jonze for so long, and when I could finally make it, the whole thing felt effortless and magical. The rest of my five: the Google Maps AR I worked on at GOWAAA, shown at Google I/O 2024, the Spectacles menu translator prototype that GOWAAA later shipped as a TripAdvisor app, TIC's games and tools, and Dimensional.
-A: My favourite is Reality to bend. Next to it: the Google Maps AR our GOWAAA team made, shown at Google I/O 2024; the menu translator prototype for Spectacles that later became a TripAdvisor app; the games and tools on TIC's site; and Dimensional. Tap any card for the case study.
+A: Reality to bend is my favourite. I'd been wanting to recreate this effect from Spike Jonze for so long, and when I could finally make it, the whole thing felt effortless and magical. The rest of my eight: the Google Maps AR I worked on at GOWAAA, shown at Google I/O 2024; Squeak, the pocket creature I'm building now; the early menu translator prototype for Spectacles, which later became Travel like a local; TIC Corp and its LAJAK game; Ghost Catch; and FU26.
+A: My favourite is Reality to bend. Next to it: the Google Maps AR our GOWAAA team made, shown at Google I/O 2024; Squeak; the menu translator prototype that later became Travel like a local on Specs; TIC Corp; LAJAK with TY; Ghost Catch, second at Snap AR Day; and FU26. Tap any card for the case study.
 Show: show me your proudest work
 Next: Tell me about the Google Maps AR
 Next: What is TIC Corp?

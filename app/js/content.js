@@ -21,6 +21,8 @@ export function prepareContent(data) {
     if (!work.id || seen.has(work.id)) throw new Error(`content.json: missing or repeated id "${work.id}"`)
     seen.add(work.id)
     if (!kindIds.has(work.kind)) throw new Error(`content.json: "${work.id}" has unknown kind "${work.kind}"`)
+    const subs = data.kinds.find((kind) => kind.id === work.kind).subs
+    if (subs && !subs.some((sub) => sub.id === work.sub)) throw new Error(`content.json: "${work.id}" has unknown section "${work.sub}"`)
     if (!Number.isFinite(work.proud)) throw new Error(`content.json: "${work.id}" needs a "proud" rank`)
     if (!Array.isArray(work.tags)) throw new Error(`content.json: "${work.id}" needs a "tags" array`)
   }

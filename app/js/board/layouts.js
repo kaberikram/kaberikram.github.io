@@ -130,7 +130,9 @@ function result(poses, labels) {
 // `from` is the camera depth the board will be looked at from. Works are
 // spaced as they will be seen from there, so the director passes the depth it
 // is really going to use.
-export function scatter(items, { seed = 7, spread = 1, depth = 1, kinds = [], origin = ZERO, shape = 'wide', from = SEEN_FROM.scatter } = {}) {
+// `key` names the field the clusters follow ('kind' on home, 'sub' inside one
+// group) and `kinds` gives their order and label text.
+export function scatter(items, { seed = 7, spread = 1, depth = 1, kinds = [], key = 'kind', origin = ZERO, shape = 'wide', from = SEEN_FROM.scatter } = {}) {
   const poses = new Map()
   const labels = []
   const n = items.length
@@ -139,9 +141,10 @@ export function scatter(items, { seed = 7, spread = 1, depth = 1, kinds = [], or
   const { ex, ey, sideways } = SHAPES[shape] || SHAPES.wide
   const ranked = [...items].sort(byProud)
   const rankOf = new Map(ranked.map((item, i) => [item.id, i]))
-  const kindOrder = kinds.length ? kinds.map((k) => k.id) : [...new Set(ranked.map((item) => item.kind))]
+  const known = kinds.map((k) => k.id)
+  const kindOrder = [...known, ...new Set(ranked.map((item) => item[key]).filter((value) => !known.includes(value)))]
   const groups = kindOrder
-    .map((kind) => ({ kind, items: ranked.filter((item) => item.kind === kind) }))
+    .map((kind) => ({ kind, items: ranked.filter((item) => item[key] === kind) }))
     .filter((group) => group.items.length)
   // Biggest cluster first: it takes the middle and the others settle around it.
   groups.sort((a, b) => b.items.length - a.items.length || kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind))
@@ -268,8 +271,8 @@ export function scatter(items, { seed = 7, spread = 1, depth = 1, kinds = [], or
     const anchor = mine.reduce((best, body) => (body.y - body.hh < best.y - best.hh ? body : best))
     const kind = kinds.find((k) => k.id === group.kind)
     labels.push({
-      id: `label:${group.kind}`,
-      text: kind ? kind.label : group.kind,
+      id: key === 'kind' ? `label:${group.kind}` : `label:${key}:${group.kind}`,
+      text: kind ? kind.label : String(group.kind ?? ''),
       pose: {
         x: origin.x + (anchor.x - anchor.hw + 2) / anchor.f,
         y: origin.y + (anchor.y - anchor.hh - 40) / anchor.f,

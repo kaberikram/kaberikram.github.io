@@ -78,6 +78,16 @@ export function createDirector({ content, board, camera, ticker }) {
       return { poses: hideRest(out.poses), labels: out.labels, bounds: out.bounds, results }
     }
 
+    // Everything at once, or one whole group: the board itself, clustered by
+    // group (or by the group's own sections), with nothing sunk behind it.
+    const kind = cmd.kind ? content.kinds.find((k) => k.id === cmd.kind) : null
+    const whole = cmd.layout === 'scatter' && !cmd.tags.length && !cmd.query && !cmd.limit && !cmd.years
+    if (whole && (cmd.all || kind)) {
+      const groupOpts = kind && kind.subs ? { ...opts, kinds: kind.subs, key: 'sub' } : opts
+      const out = LAYOUTS.scatter(selected, groupOpts)
+      return { poses: hideRest(out.poses), labels: out.labels, bounds: out.bounds, results }
+    }
+
     // A filtered view: the matches step forward together, near where they
     // already were, and everything else sinks back into the board.
     const home = homeBoard(opts)

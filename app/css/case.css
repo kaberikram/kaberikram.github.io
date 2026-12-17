@@ -1,4 +1,5 @@
-/* A case study: one short page over the board. See js/bar/case.js. */
+/* A case study: one page over the board. See js/bar/case.js.
+   Paper, ink, the hand-drawn brand font for titles, Allo for reading. */
 
 #case {
   position: fixed;
@@ -6,68 +7,178 @@
   z-index: 50;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scroll-padding-top: 24px;
   background: rgba(28, 27, 26, 0.32);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  animation: cs-in 0.22s ease-out;
+  animation: cs-in 0.24s ease-out;
 }
 
 @keyframes cs-in { from { opacity: 0; } }
+@keyframes cs-up { from { opacity: 0; transform: translateY(14px); } }
 
 .cs-sheet {
-  max-width: 720px;
-  margin: 48px auto;
-  padding: 24px 32px 40px;
+  max-width: 1040px;
+  margin: 40px auto 56px;
+  padding: 22px 40px 48px;
   background: var(--paper);
   color: var(--ink);
-  border-radius: 18px;
+  border-radius: 20px;
   box-shadow: 0 24px 60px rgba(28, 27, 26, 0.22);
+  animation: cs-up 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .cs-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.cs-crumb { font-size: 12px; letter-spacing: 0.04em; color: #8f8780; }
+.cs-crumb { font-size: 12px; letter-spacing: 0.04em; color: var(--muted); }
 .cs-close {
-  width: 36px; height: 36px; border: 0; border-radius: 50%;
-  background: transparent; color: var(--ink); font: 400 22px/1 var(--ui-font); cursor: pointer;
+  width: 38px; height: 38px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink); font: 400 24px/1 var(--ui-font); cursor: pointer;
 }
 .cs-close:hover { background: rgba(40, 30, 25, 0.08); }
 
+.cs-head { max-width: 760px; margin-top: 14px; }
+.cs-name { font-size: 13px; font-weight: 600; letter-spacing: 0.02em; }
 .cs-title {
-  margin: 10px 0 0;
+  margin: 6px 0 0;
   font-family: var(--brand-font);
-  font-size: 36px;
+  font-size: clamp(30px, 4.4vw, 46px);
   font-weight: 540;
-  line-height: 1.08;
+  line-height: 1.06;
   font-variation-settings: "HAND" var(--hand);
+  text-wrap: balance;
 }
 
-.cs-facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 18px 0 0; }
-.cs-facts div { display: grid; gap: 2px; }
-.cs-facts dt { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #8f8780; }
-.cs-facts dd { margin: 0; font-size: 14px; font-weight: 500; }
+.cs-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 28px;
+  margin: 22px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid rgba(28, 27, 26, 0.1);
+}
+.cs-facts div { display: grid; gap: 3px; align-content: start; }
+.cs-facts dt { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.cs-facts dd { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.4; }
 
-.cs-hero, .cs-pic { display: block; width: 100%; height: auto; border-radius: 12px; background: #f1eeea; }
-.cs-hero { margin-top: 22px; }
-.cs-pic { margin-bottom: 12px; }
+/* Pictures and clips */
+.cs-media { margin: 0; }
+.cs-media img, .cs-media video {
+  display: block; width: 100%; height: auto;
+  border-radius: 14px; background: #f1eeea;
+}
+.cs-media.is-tall img, .cs-media.is-tall video { max-height: 560px; width: auto; max-width: 100%; margin: 0 auto; }
+.cs-media figcaption { margin-top: 8px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.cs-credit { font-style: italic; }
+.cs-hero { margin-top: 26px; }
+.cs-hero img, .cs-hero video { max-height: 70vh; object-fit: cover; }
 
-.cs-overview { margin: 22px 0 0; font-size: 17px; line-height: 1.55; }
+.cs-pics { margin-top: 18px; display: grid; gap: 14px; }
+.cs-pics.is-row { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; }
 
-.cs-part, .cs-end { margin-top: 30px; }
-.cs-part h3, .cs-end h3, .cs-gaps h3 { margin: 0; font-size: 15px; font-weight: 600; }
-.cs-part p, .cs-end p { margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: #3d3935; }
-.cs-link { margin-top: 10px !important; }
+/* Body: section list on the left, reading column on the right */
+.cs-body { margin-top: 12px; }
+.cs-body.has-nav { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 48px; }
+.cs-nav { position: relative; }
+.cs-nav ol {
+  position: sticky; top: 28px;
+  list-style: none; margin: 34px 0 0; padding: 0;
+  display: grid; gap: 2px;
+}
+.cs-nav a {
+  display: block; padding: 5px 0 5px 12px;
+  border-left: 2px solid rgba(28, 27, 26, 0.1);
+  font-size: 13px; line-height: 1.3; color: var(--muted); text-decoration: none;
+  transition: color 0.2s, border-color 0.2s;
+}
+.cs-nav a:hover { color: var(--ink); }
+.cs-nav a.is-on { color: var(--ink); border-color: var(--ink); font-weight: 500; }
 
-.cs-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+.cs-flow { max-width: 720px; }
+.cs-sec { padding-top: 34px; }
+.cs-kicker { display: block; font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.cs-sec h3, .cs-gaps h3 {
+  margin: 0;
+  font-family: var(--brand-font);
+  font-size: 22px; font-weight: 520; line-height: 1.2;
+  font-variation-settings: "HAND" calc(var(--hand) * 0.7);
+}
+.cs-sec p { margin: 10px 0 0; font-size: 16px; line-height: 1.62; color: #34302c; }
+.cs-sec blockquote {
+  margin: 14px 0 0; padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--ink);
+  font: 500 19px/1.45 var(--ui-font);
+}
+
+.cs-items { list-style: none; counter-reset: cs; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.cs-items li {
+  counter-increment: cs;
+  display: grid; gap: 4px;
+  padding: 14px 16px 14px 46px; position: relative;
+  background: #f6f3ef; border-radius: 12px;
+}
+.cs-items li::before {
+  content: counter(cs); position: absolute; left: 16px; top: 14px;
+  font: 600 13px/1.5 var(--ui-font); color: var(--muted);
+}
+.cs-items strong { font-size: 15px; font-weight: 600; }
+.cs-items span { font-size: 14.5px; line-height: 1.55; color: #3d3935; }
+.cs-items .cs-media { margin: 4px 0 6px; }
+
+/* A live piece in a frame */
+.cs-live { margin: 20px 0 0; }
+.cs-live-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 14px; border-radius: 14px 14px 0 0;
+  background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 500;
+}
+.cs-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff5a4f; box-shadow: 0 0 0 3px rgba(255, 90, 79, 0.25); animation: cs-pulse 1.6s ease-in-out infinite; }
+@keyframes cs-pulse { 50% { opacity: 0.35; } }
+.cs-live iframe { display: block; width: 100%; border: 0; border-radius: 0 0 14px 14px; background: #111; }
+.cs-live figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
+
+.cs-link { margin-top: 14px !important; }
+.cs-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
+
+.cs-next {
+  display: grid; gap: 2px; justify-items: start; width: 100%;
+  margin-top: 40px; padding: 20px 22px;
+  border: 0; border-radius: 16px; background: #f6f3ef; color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+.cs-next:hover { background: #efe9e2; transform: translateY(-2px); }
+.cs-next span { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.cs-next strong { font-family: var(--brand-font); font-size: 26px; font-weight: 540; font-variation-settings: "HAND" var(--hand); }
+.cs-next strong::after { content: " →"; }
+.cs-next em { font-style: normal; font-size: 14px; color: #5b554f; }
 
 .cs-gaps {
-  margin-top: 34px; padding: 14px 18px;
+  margin-top: 36px; padding: 14px 18px;
   border: 1.5px dashed #d9a441; border-radius: 12px; background: #fff8e8;
 }
 .cs-gaps ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
 
-@media (max-width: 700px) {
-  .cs-sheet { margin: 0; min-height: 100%; border-radius: 0; padding: 18px 20px 48px; }
-  .cs-title { font-size: 28px; }
+@media (max-width: 900px) {
+  .cs-body.has-nav { display: block; }
+  .cs-nav ol {
+    position: static; margin: 24px 0 0;
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .cs-nav a { border: 0; padding: 6px 11px; border-radius: 999px; background: #f3efea; color: var(--ink); font-size: 12.5px; }
 }
 
-@media (prefers-reduced-motion: reduce) { #case { animation: none; } }
+@media (max-width: 700px) {
+  .cs-sheet { margin: 0; min-height: 100%; border-radius: 0; padding: 16px 20px 56px; }
+  .cs-hero img, .cs-hero video { max-height: none; }
+  .cs-sec p { font-size: 15.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #case, .cs-sheet { animation: none; }
+  .cs-live-dot { animation: none; }
+  .cs-next { transition: none; }
+}
+
+/* A small picture (a low-res still) stays small and sharp-edged rather than blown up. */
+.cs-media.is-small { max-width: 360px; margin-inline: auto; }
+.cs-media.is-small img { image-rendering: auto; }
