@@ -2,10 +2,11 @@
 // camera looks, and what the URL says. Everything that changes the board goes
 // through apply(), so there is one place to reason about a view.
 
-import { CARD, LAYOUTS, fan, shapeFor, stack } from '../board/layouts.js'
+import { CARD, LAYOUTS, boundsOf, fan, shapeFor, stack } from '../board/layouts.js'
 import { HOME, fromHash, hasFilter, sameView, sanitizeCommand, select, toHash, vocabOf } from './command.js'
 import { getSettings, isLean, reducedMotion } from '../settings.js'
 import { MAX_SCALE, MIN_SCALE } from '../core/camera.js'
+import { hashString } from '../util.js'
 
 const SEED = 7
 // How far a focused card steps toward the camera.
@@ -41,8 +42,7 @@ export function createDirector({ content, board, camera, ticker }) {
   // where the camera has to stand to fit it. Settle the two against each other:
   // lay out, see where the camera lands, lay out again from there.
   function homeBoard(opts) {
-    // A phone opens close (see frameView), so space the cards as seen from there.
-    if (narrow()) return LAYOUTS.scatter(homeWorks, { ...opts, from: camera.zForScale(homeMinScale() * 1.28, 0) })
+    if (narrow()) return phoneBoard(opts)
     let out = LAYOUTS.scatter(homeWorks, opts)
     for (let i = 0; i < 4; i++) {
       const cam = camera.fit(out.bounds, { inset, pad: 0.92, minScale: homeMinScale(), maxScale: 1.12, zRef: out.bounds.z })
@@ -51,6 +51,22 @@ export function createDirector({ content, board, camera, ticker }) {
       out = LAYOUTS.scatter(homeWorks, opts)
     }
     return out
+  }
+
+  // A phone's home: two to a row in the proud order, each card a little off
+  // square and at its own depth so it still reads as a board, and big enough
+  // for its window to show. Scattered, eight cards had to shrink to fit.
+  function phoneBoard(opts) {
+    const order = Array.isArray(content.home) ? content.home : []
+    const ranked = [...homeWorks].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+    const out = LAYOUTS.grid(ranked, { ...opts, cols: 2 })
+    for (const [id, pose] of out.poses) {
+      const h = hashString(id)
+      pose.r = ((h % 7) - 3) * 0.6
+      pose.z = ((h >> 4) % 5) * 12 - 24
+      pose.x += ((h >> 8) % 5) * 3 - 6
+    }
+    return { ...out, bounds: boundsOf(out.poses.values()) }
   }
 
   function homeMinScale() {
@@ -214,10 +230,7 @@ export function createDirector({ content, board, camera, ticker }) {
     const minScale = homeMinScale()
     const cam = camera.fit(view.bounds, { inset, pad: 0.92, minScale, maxScale: 1.12, zRef: view.bounds.z })
     const first = poses.get(view.results[0])
-    // A phone always opens close on the first card with its neighbours around
-    // it, even when every card would just fit: fitted that small, the cards'
-    // windows are too small to see.
-    if ((!cam.clamped && !narrow()) || !first) return settle(cam, view, poses)
+    if (!cam.clamped || !first) return settle(cam, view, poses)
     const cameraZ = camera.zForScale(minScale * 1.28, 0)
     const scale = camera.scaleAt(first.z, cameraZ)
     const w = CARD.w * first.s
