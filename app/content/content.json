@@ -105,42 +105,36 @@
       "tools": [],
       "links": [],
       "case": {
-        "headline": "15 AR experiences in Google Maps for the Singapore Tourism Board",
+        "headline": "15 AR experiences inside Google Maps",
+        "intro": "Made at GOWAAA for the Singapore Tourism Board, and shown by Google at I/O 2024.",
         "hero": {
           "src": "geo",
           "tall": true,
           "caption": "An AR experience on a Google Maps listing in Singapore."
         },
-        "team": "GOWAAA team",
-        "status": "Shipped, shown at Google I/O 2024",
+        "team": "GOWAAA",
+        "status": "Shipped",
         "sections": [
           {
-            "title": "Overview",
-            "text": [
-              "At GOWAAA I was part of the team behind 15 AR experiences that live inside Google Maps, made for the Singapore Tourism Board.",
-              "You find a place on Maps, tap into AR, and the spot in front of you comes alive. Google showed the work at I/O 2024."
-            ]
+            "title": "The idea",
+            "text": "Find a place on Maps, tap into AR, and the spot in front of you comes alive."
           },
           {
             "title": "My part",
             "items": [
               {
                 "title": "Concepts",
-                "text": "Sketching what each place could do once you lift your phone at it."
+                "text": "What each place does when you lift your phone at it."
               },
               {
-                "title": "On-site testing",
-                "text": "Walking around Singapore to check that tracking held up at each real spot, in real light."
+                "title": "On-site tests",
+                "text": "Checking tracking at each real spot around Singapore."
               },
               {
                 "title": "Development",
-                "text": "Building and tuning the experiences with the team."
+                "text": "Building and tuning the pieces with the team."
               }
             ]
-          },
-          {
-            "title": "What made it hard",
-            "text": "Geospatial AR has to work where the place is, not at a desk. Most of the learning came from standing on site, seeing where tracking drifted, and changing the piece to fit the street."
           }
         ],
         "gaps": [
@@ -195,20 +189,16 @@
       ],
       "case": {
         "headline": "Poke your wall and watch it wobble back",
+        "intro": "Three hand-tracked WebXR pieces for Quest 3 passthrough. Your room becomes something you can stretch.",
         "hero": {
-          "src": "b26f",
-          "caption": "Reality to bend, on Quest 3 in passthrough."
+          "src": "b26f"
         },
-        "status": "Live on the web, try it on a Quest",
+        "status": "Live, try it on a Quest",
         "sections": [
           {
-            "title": "Overview",
+            "title": "Why",
             "quote": "I want you to poke your wall and watch it wobble back, and suddenly your plain old room feels like a little bit of magic.",
-            "text": "Reality to bend is a small set of WebXR pieces that run in the browser on Quest 3, in passthrough. Your hands are the only controller. Dimensional and Frame capture grew out of the same code, so they live here together."
-          },
-          {
-            "title": "The spark",
-            "text": "I'd been wanting to recreate an effect from a Spike Jonze piece for a long time, the one where a room stretches like it's made of something soft. When I finally got it working on a headset, it felt effortless and a bit magical, and that feeling is what I kept chasing."
+            "text": "It started with a Spike Jonze effect I'd wanted to recreate for years."
           },
           {
             "title": "Reality to bend",
@@ -216,67 +206,55 @@
             "items": [
               {
                 "title": "Pinch and pull",
-                "text": "The surface stretches like taffy with its real texture, and streaks once you pull far enough."
+                "text": "The wall stretches like taffy."
               },
               {
-                "title": "Push a wall in",
-                "text": "Map an area, raise your palm and push. The wall gives like a box, and the room around it reacts."
+                "title": "Push",
+                "text": "Raise a palm and push a wall in."
               },
               {
-                "title": "Hover a fingertip",
-                "text": "The surface rises up to meet it."
+                "title": "Hover",
+                "text": "The surface rises to your fingertip."
               },
               {
-                "title": "Make a fist",
-                "text": "The room gets swallowed shard by shard until it goes dark."
-              },
-              {
-                "title": "Sound",
-                "text": "Each pull plays notes on a pentatonic scale, so bending the room sounds friendly."
+                "title": "Fist",
+                "text": "The room gets swallowed, shard by shard."
               }
-            ],
-            "pics": [
-              "b26f"
             ]
           },
           {
             "title": "Dimensional",
             "kicker": "Piece 2",
-            "text": "Rest a fingertip on a table and a slider appears. Scrub it, and a clip turns into a stack of frames you can walk around. Drag the slider below to try the same idea in your browser.",
+            "text": "A clip becomes a stack of frames on your table. Scrub it with a fingertip, or try it here.",
             "live": {
               "src": "stack.html",
               "title": "Frame stack, live",
               "height": 440,
-              "note": "Drag to scrub, or press Play. The frames are from a TIC Corp clip."
-            },
-            "pics": [
-              "a14f"
-            ]
+              "note": "Drag to scrub. Frames from a TIC Corp clip."
+            }
           },
           {
             "title": "Frame capture",
             "kicker": "Piece 3",
-            "text": [
-              "Pinch a rectangle in the air and time falls behind inside it: echo, slit scan, ripple. Let go and it takes a photo that eases into a depth relief.",
-              "Then you can peel it off by a corner like a vinyl sticker and stick it on a real wall."
-            ],
+            "text": "Pinch a frame in the air, let go, and the photo turns 3D. Peel it off like a sticker and stick it on a wall.",
             "pics": [
-              "frame-capture"
+              "frame-capture",
+              "a14f"
             ]
           },
           {
             "title": "How it's built",
-            "text": "Everything runs in the browser with WebXR, IWSDK and Three.js. A depth model of about 25 MB loads on the first visit and turns a photo or a clip into depth, frame by frame. The room mesh is subdivided to about 5 cm and snapped to planes, so a wall can bend without tearing.",
+            "text": "WebXR, IWSDK and Three.js in the browser. A depth model turns each frame into depth, so flat pictures can bend.",
             "pics": [
               {
                 "src": "rtb-depth.mp4",
-                "caption": "A clip and its depth, side by side. The depth is what lets a flat frame bend."
+                "caption": "A clip and its depth, side by side."
               }
             ]
           },
           {
             "title": "The hard part",
-            "text": "Working out which gestures should bend things, building the visual effects end to end, and pushing the wall in while the meshes around the room react to it."
+            "text": "Picking which gestures bend things, and keeping the room's mesh reacting while a wall gets pushed in."
           }
         ],
         "gaps": [
@@ -320,23 +298,16 @@
       "proud": 3,
       "case": {
         "headline": "A pocket creature that keeps what you whisper",
+        "intro": "TIC Lab's first prototype. Hold it, whisper, and the thought follows you from pocket to phone to Mac.",
         "hero": {
-          "src": "squeak-mac",
-          "caption": "Squeak on the Mac."
+          "src": "squeak-mac"
         },
         "team": "TIC Lab",
-        "status": "Prototype 001, still in progress",
+        "status": "Prototype, in progress",
         "sections": [
           {
-            "title": "Overview",
-            "text": [
-              "Squeak is a small rat that lives in your pocket. Hold it and whisper, and it keeps the thought for you.",
-              "It's the first TIC Lab prototype: one character that jumps between your pocket, your phone and your Mac, so a note goes where you are."
-            ]
-          },
-          {
             "title": "Try it",
-            "text": "A small version of the idea that runs right here. Pick where Squeak lives, hold the button and type what you'd whisper.",
+            "text": "Pick where Squeak lives, hold the button and type a whisper.",
             "live": {
               "src": "squeak.html",
               "title": "Squeak, live",
@@ -349,25 +320,25 @@
             "items": [
               {
                 "title": "Hold to whisper",
-                "text": "One press, no app to open. It keeps it."
+                "text": "One press, no app to open."
               },
               {
                 "title": "It jumps",
-                "text": "Pocket, phone, Mac. The same Squeak in each place."
+                "text": "Pocket, phone, Mac. Same Squeak."
               },
               {
-                "title": "No signal? Fine",
-                "text": "It works alone and tells you later."
+                "title": "Works offline",
+                "text": "No signal? It tells you later."
               },
               {
                 "title": "Pick a rat",
-                "text": "A few colours, because a creature you like is one you carry."
+                "text": "A few colours to choose from."
               }
             ]
           },
           {
-            "title": "On the phone",
-            "text": "The phone screen is mostly Squeak. Its face tells you what it's doing, so there's little to read.",
+            "title": "Phone and Mac",
+            "text": "On the phone, Squeak's face does the talking. On the Mac you can speak to it out loud and cut in while it answers.",
             "pics": [
               {
                 "src": "squeak-phone",
@@ -376,12 +347,8 @@
             ]
           },
           {
-            "title": "On the Mac",
-            "text": "On the Mac you can talk to it out loud. It listens with Apple's speech recognition, answers with a local voice, and you can cut in while it's talking. Its glow follows the tone of the conversation."
-          },
-          {
-            "title": "Where it's going",
-            "text": "Squeak is a prototype, and the hardware side is still being worked out. Not for sale. Yet."
+            "title": "Next",
+            "text": "The hardware is still being worked out. Not for sale. Yet."
           }
         ],
         "gaps": [
@@ -413,41 +380,39 @@
         "currency"
       ],
       "case": {
-        "headline": "An early menu translator for Snap Spectacles",
+        "headline": "Read a menu in your own language",
+        "intro": "An early Snap Spectacles prototype at GOWAAA that translates dishes and converts prices. It later grew into Travel like a local.",
         "hero": {
           "src": "menu-translator",
           "caption": "The prototype: pick a language and a currency, then frame the menu with both hands."
         },
         "team": "GOWAAA",
-        "status": "Prototype. The idea later became Travel like a local",
+        "status": "Prototype",
         "sections": [
           {
-            "title": "Overview",
-            "text": [
-              "At GOWAAA I worked on the early prototype of a menu translator for Snap Spectacles. Look at a menu, frame it with your hands, and it translates the dishes and converts the prices into your currency.",
-              "It grew out of a currency converter lens I'd made for Spectacles."
-            ]
-          },
-          {
-            "title": "How the prototype works",
+            "title": "How it works",
             "items": [
               {
-                "title": "Pick a language and a currency",
-                "text": "Set once, before you travel."
+                "title": "Set it once",
+                "text": "Your language and your currency."
               },
               {
                 "title": "Frame the menu",
-                "text": "Pinch both hands close together and drag diagonally to capture what you're looking at."
+                "text": "Pinch both hands and drag."
               },
               {
-                "title": "Read it your way",
-                "text": "Dishes in your language, prices in your money."
+                "title": "Read it",
+                "text": "Dishes translated, prices converted."
               }
             ]
           },
           {
+            "title": "My part",
+            "text": "I built the early prototype, growing it from a currency converter lens I'd made for Spectacles."
+          },
+          {
             "title": "What it became",
-            "text": "I only worked on the early prototype. The project later grew into Travel like a local, a Specs lens made with Tripadvisor that shows useful information about the places in front of you. The pictures below are from that lens, not my work.",
+            "text": "The idea later became Travel like a local, a Specs lens with Tripadvisor. These pictures are from that lens, not my work.",
             "pics": [
               {
                 "src": "specs-travel-1",
@@ -505,36 +470,23 @@
         }
       ],
       "case": {
-        "headline": "A parody brand that is also a working shop and a small arcade",
+        "headline": "A parody brand that's also a shop and a small arcade",
+        "intro": "TIC Corp sells one jacket in five colours. Around it we keep adding games and toys people want to share.",
         "hero": {
-          "src": "tic-home",
-          "caption": "The shop home: the Rat'teryx jacket in a photo you can bend."
+          "src": "tic-home"
         },
         "team": "With Ichu, Ceeq and Amir",
         "status": "Live",
         "sections": [
           {
-            "title": "Overview",
-            "text": [
-              "TIC Corp is a parody brand I run with my friends. We treat humour as interaction, interface and trust.",
-              "The site sells one jacket in five colours, and around it we keep adding games and tools people want to share. Here's most of what's in there."
-            ]
-          },
-          {
             "title": "Bend the photo",
-            "text": "Most of TIC's pictures can be stretched. Depth Warp turns one photo into a depth map and lets you pull it like it's soft, chasing that Spike Jonze feeling. Drag the photo below.",
+            "text": "Most TIC pictures can be stretched. Drag this one.",
             "live": {
               "src": "warp.html",
               "title": "Depth Warp, live",
               "height": 420,
-              "note": "Drag to stretch. Switch to Depth to see what makes it bend."
+              "note": "Drag to stretch. Switch to Depth to see why it bends."
             },
-            "pics": [
-              {
-                "src": "tic-warp-pair",
-                "caption": "A jacket shot and its depth map."
-              }
-            ],
             "link": {
               "label": "Try Depth Warp",
               "url": "https://www.laughwithtic.com/depthwarp"
@@ -546,54 +498,50 @@
               {
                 "title": "LAJAK",
                 "image": "tic-lajak",
-                "text": "A downhill bike runner made with TY HARDWARE. It has its own case study."
+                "text": "A downhill bike runner with TY HARDWARE."
               },
               {
                 "title": "In Colours",
                 "image": "tic-incolours",
-                "text": "A three-lane runner through a grey city. Run in the jacket and be the colour."
+                "text": "Run through a grey city and be the colour."
               },
               {
                 "title": "Dum Surfer",
                 "image": "tic-surfer",
-                "text": "Three lanes. One rat. With a leaderboard and a tournament."
+                "text": "Three lanes. One rat. A leaderboard."
               }
             ]
           },
           {
-            "title": "Tools",
+            "title": "Tools and shows",
             "items": [
               {
                 "title": "Depth Warp",
-                "image": "warp-room",
-                "text": "Stretch a photo in depth, right in the browser, and save a 15-second clip."
-              },
-              {
-                "title": "Stretch",
-                "text": "Freeze one frame of a clip, stretch it, and export a master for editing."
+                "text": "Stretch a photo and save a clip."
               },
               {
                 "title": "Title Screen Maker",
-                "text": "Turn your video into a video game title screen."
-              }
-            ]
-          },
-          {
-            "title": "Live shows",
-            "items": [
+                "text": "Turn a video into a game title screen."
+              },
               {
                 "title": "Heron",
-                "text": "A live ceiling projection. Four coffers, one sky, one heron."
+                "text": "A live ceiling projection with one heron."
               },
               {
                 "title": "Muqadimmah",
-                "text": "A live light show. Scan a code to link your phone's camera to the room."
+                "text": "A live light show you join with your phone."
               }
             ]
           },
           {
             "title": "The shop",
-            "text": "Under the jokes it's a real shop: pick a colour, check the size guide, order and track it. The catalogue pages play along too, like the Ratalog, which lists the best rat tees on the internet, look only.",
+            "text": "Under the jokes it's a real shop: pick a colour, order, track it.",
+            "pics": [
+              {
+                "src": "tic-warp-pair",
+                "caption": "A jacket shot and its depth map."
+              }
+            ],
             "link": {
               "label": "Visit the shop",
               "url": "https://www.laughwithtic.com/"
@@ -601,9 +549,9 @@
           },
           {
             "title": "On Codrops",
-            "text": "The drag-a-tee-onto-a-model idea started for TIC, and Codrops featured it in 2025.",
+            "text": "Our drag-a-tee-onto-a-model idea was featured by Codrops in 2025.",
             "link": {
-              "label": "Read it on Codrops",
+              "label": "Read it",
               "url": "https://tympanus.net/codrops/2025/06/06/try-it-on-a-playful-drag-and-drop-styling-ui/"
             }
           }
@@ -647,39 +595,33 @@
       "sub": "tic",
       "proud": 6,
       "case": {
-        "headline": "Ride TY's bike down Bukit Tunku and stay ahead of the POLIS",
+        "headline": "Ride TY's bike down Bukit Tunku. Don't get caught.",
+        "intro": "A phone game made with TY HARDWARE for Exit Strategy 03 at The Backroom, Kuala Lumpur.",
         "hero": {
           "src": "lajak-bike",
-          "caption": "TY's lajak bike, drawn by TIC and taken apart in 22 parts, for Exit Strategy 03 at The Backroom, Kuala Lumpur."
+          "caption": "TY's lajak bike, drawn by TIC in 22 parts."
         },
         "team": "TIC × TY HARDWARE",
-        "status": "Opens Saturday, Dec 19",
+        "status": "Opens Dec 19",
         "sections": [
-          {
-            "title": "Overview",
-            "text": [
-              "LAJAK is a phone game made with TY HARDWARE for Exit Strategy 03 at The Backroom in Kuala Lumpur. You ride TY's lajak bike down Bukit Tunku at dawn and try not to get caught.",
-              "Alongside the game I built two small labs so the designer and the producer could see their work in the game as they made it."
-            ]
-          },
           {
             "title": "How it plays",
             "items": [
               {
-                "title": "Hold to go superman",
-                "text": "Lie flat on the bike to go faster."
+                "title": "Hold",
+                "text": "Lie flat and go superman."
               },
               {
-                "title": "Swipe past traffic",
-                "text": "Cars and kapcai come up the hill, and monkeys cross the road."
+                "title": "Swipe",
+                "text": "Dodge cars, kapcai and monkeys."
               },
               {
-                "title": "Stay ahead of the POLIS",
-                "text": "Get caught and the game says so."
+                "title": "Run",
+                "text": "Stay ahead of the POLIS."
               },
               {
                 "title": "Cuba lagi",
-                "text": "Your score, time and distance, then one tap to go again."
+                "text": "One tap to go again."
               }
             ],
             "pics": [
@@ -691,20 +633,16 @@
             ]
           },
           {
-            "title": "The art pipeline",
-            "text": "The designer drew the game in 14 vector files. I wrote a small pipeline that takes those files as they are and turns them into the game's interface and a set of glyphs, so a change to the art shows up in the game without redrawing anything. The UI lab shows the art and the game side by side."
+            "title": "Art lab",
+            "text": "The designer's drawings go straight into the game through a small pipeline I wrote, so new art shows up without redrawing."
           },
           {
-            "title": "The sound lab",
-            "text": "A small app, laid out like a native one, for tuning every sound in the game. You can play a sound on its own or at its moment in the game, record takes, trim them, mix by group, save versions, and publish to every player within a minute, with a switch to roll back."
+            "title": "Sound lab",
+            "text": "A small app for tuning every sound: record, trim, mix, and publish to every player in a minute."
           },
           {
             "title": "The anthem",
-            "text": "The producer's track is cut on its bar grid into an intro and a 16-bar loop that plays without a gap, levelled to sit right on a phone."
-          },
-          {
-            "title": "Part of TIC",
-            "text": "LAJAK sits with the other TIC games. The TIC Corp case study shows the rest."
+            "text": "The producer's track, cut into an intro and a loop that never gaps."
           }
         ],
         "gaps": [
@@ -736,25 +674,21 @@
       "links": [],
       "case": {
         "headline": "Second place at Snap AR Day London",
+        "intro": "A two-player Spectacles game, made in 24 hours with people I'd just met.",
         "hero": {
           "src": "ghost-big",
-          "small": true,
-          "caption": "Ghost Catch on Spectacles."
+          "small": true
         },
         "team": "With Ruby Bell and Orlando Mathias",
         "status": "2nd place",
         "sections": [
           {
-            "title": "Overview",
-            "text": "Ghost Catch is a Spectacles game we made in 24 hours at the Snap AR Day London hackathon. I'd just met Ruby and Orlando that day. It came second."
-          },
-          {
             "title": "How it plays",
-            "text": "Two players in the same room race to grab a cheeky ghost before the timer runs out. Both of you see the same ghost in the same place, so it plays like a real chase."
+            "text": "Two players in one room race to grab a cheeky ghost before time runs out. You both see it in the same spot."
           },
           {
             "title": "My part",
-            "text": "I did the development, getting the shared ghost and the catch working on two pairs of Spectacles in time for the demo."
+            "text": "Development: the shared ghost and the catch, working on two pairs of Spectacles by demo time."
           }
         ],
         "gaps": [
@@ -790,21 +724,17 @@
         "3d"
       ],
       "case": {
-        "headline": "Tap a track and its lyric sheet opens in 3D",
+        "headline": "Tap a track and its lyrics open in 3D",
+        "intro": "A lyrics site for Forever Underground 2026, the album by lucidrari and Concerto.",
         "hero": {
           "src": "fu26",
-          "tall": true,
-          "caption": "FU26 on a phone."
+          "tall": true
         },
         "status": "Live",
         "sections": [
           {
-            "title": "Overview",
-            "text": "A lyrics site for Forever Underground 2026, the album by lucidrari and Concerto."
-          },
-          {
             "title": "How it works",
-            "text": "It's made for phones. Tap a track and its lyric sheet opens up in 3D, so reading along feels like holding the record sleeve."
+            "text": "Made for phones. Tap a track and its lyric sheet opens up in 3D."
           },
           {
             "title": "My part",

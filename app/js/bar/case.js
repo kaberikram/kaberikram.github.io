@@ -62,23 +62,26 @@ function live(l) {
 
 function items(list) {
   if (!list || !list.length) return ''
-  return `<ol class="cs-items">${list.map((it) => `<li>
+  const pics = list.some((it) => it.image)
+  return `<ul class="cs-items${pics ? ' has-pics' : ''}">${list.map((it) => `<li>
       ${it.image ? media(it.image) : ''}
       <strong>${escapeHtml(it.title)}</strong>${it.text ? `<span>${escapeHtml(it.text)}</span>` : ''}
-    </li>`).join('')}</ol>`
+    </li>`).join('')}</ul>`
 }
 
 function section(s) {
   const pics = (s.pics || (s.image ? [s.image] : []))
   return `<section class="cs-sec" id="cs-${s.id}" data-sec="${s.id}">
-      ${s.kicker ? `<span class="cs-kicker">${escapeHtml(s.kicker)}</span>` : ''}
-      <h3>${escapeHtml(s.title)}</h3>
-      ${s.quote ? `<blockquote>${escapeHtml(s.quote)}</blockquote>` : ''}
-      ${paragraphs(s.text)}
+      <div class="cs-text">
+        ${s.kicker ? `<span class="cs-kicker">${escapeHtml(s.kicker)}</span>` : ''}
+        <h3>${escapeHtml(s.title)}</h3>
+        ${s.quote ? `<blockquote>${escapeHtml(s.quote)}</blockquote>` : ''}
+        ${paragraphs(s.text)}
+        ${s.link ? `<p class="cs-link">${link(s.link)}</p>` : ''}
+      </div>
       ${items(s.items)}
       ${pics.length ? `<div class="cs-pics${pics.length > 1 ? ' is-row' : ''}">${pics.map((p) => media(p)).join('')}</div>` : ''}
       ${live(s.live)}
-      ${s.link ? `<p class="cs-link">${link(s.link)}</p>` : ''}
     </section>`
 }
 
@@ -144,7 +147,7 @@ export function caseHtml(work, { kindLabel = '', subLabel = '', showGaps = false
   const c = work.case || {}
   const hero = c.hero === false ? null : (c.hero || work.cover)
   const sections = sectionsOf(work)
-  const crumb = ['Work', kindLabel, subLabel].filter(Boolean).map(escapeHtml).join(' / ')
+  const crumb = [kindLabel, subLabel].filter(Boolean).map(escapeHtml).join(' <i>/</i> ')
   const gaps = showGaps && (c.gaps || []).length
     ? `<aside class="cs-gaps"><h3>Still to fill in</h3><ul>${c.gaps.map((g) => `<li>${escapeHtml(g)}</li>`).join('')}</ul></aside>`
     : ''
@@ -152,31 +155,39 @@ export function caseHtml(work, { kindLabel = '', subLabel = '', showGaps = false
   const nav = sections.length > 2
     ? `<nav class="cs-nav" aria-label="Sections"><ol>${sections.map((s) => `<li><a href="#cs-${s.id}" data-goto="${s.id}">${escapeHtml(s.title)}</a></li>`).join('')}</ol></nav>`
     : ''
+  const nextTop = next
+    ? `<button type="button" class="cs-bar-next" data-act="case-next" data-id="${escapeHtml(next.id)}"><span>Next</span> ${escapeHtml(next.title)} <b aria-hidden="true">→</b></button>`
+    : '<span></span>'
   const nextHtml = next
     ? `<button type="button" class="cs-next" data-act="case-next" data-id="${escapeHtml(next.id)}">
-        <span>Next project</span><strong>${escapeHtml(next.title)}</strong>${next.line ? `<em>${escapeHtml(next.line)}</em>` : ''}
+        ${next.cover ? `<img src="${mediaPath(next.cover)}" alt="" loading="lazy">` : ''}
+        <span class="cs-next-text"><span>Next project</span><strong>${escapeHtml(next.title)}</strong>${next.line ? `<em>${escapeHtml(next.line)}</em>` : ''}</span>
       </button>`
     : ''
   const heroPic = typeof hero === 'string' ? { src: hero, caption: c.heroCaption, credit: c.heroCredit } : hero
   return `
-    <header class="cs-top">
+    <header class="cs-bar">
+      <button type="button" class="cs-back" data-act="case-close" aria-label="Back to all work"><b aria-hidden="true">←</b> All work</button>
       <span class="cs-crumb">${crumb}</span>
-      <button type="button" class="cs-close" data-act="case-close" aria-label="Close">×</button>
+      ${nextTop}
     </header>
-    <div class="cs-head">
-      <span class="cs-name">${escapeHtml(work.title)}</span>
-      <h2 class="cs-title">${escapeHtml(c.headline || work.title)}</h2>
-      ${facts(work, c)}
-    </div>
-    ${heroPic ? media(heroPic, { hero: true }) : ''}
-    <div class="cs-body${nav ? ' has-nav' : ''}">
-      ${nav}
-      <div class="cs-flow">
-        ${sections.map(section).join('')}
+    <div class="cs-wrap">
+      <div class="cs-head">
+        <span class="cs-name">${escapeHtml(work.title)}</span>
+        <h2 class="cs-title">${escapeHtml(c.headline || work.title)}</h2>
+        ${c.intro ? `<p class="cs-intro">${escapeHtml(c.intro)}</p>` : ''}
+        ${facts(work, c)}
         ${links ? `<div class="cs-links">${links}</div>` : ''}
-        ${gaps}
-        ${nextHtml}
       </div>
+      ${heroPic ? media(heroPic, { hero: true }) : ''}
+      <div class="cs-body${nav ? ' has-nav' : ''}">
+        ${nav}
+        <div class="cs-flow">
+          ${sections.map(section).join('')}
+          ${gaps}
+        </div>
+      </div>
+      ${nextHtml}
     </div>`
 }
 
@@ -190,10 +201,11 @@ export function openCase(work, options = {}) {
   page.setAttribute('aria-label', `${work.title}, case study`)
   const showGaps = new URLSearchParams(location.search).has('gaps')
   const next = typeof options.nextOf === 'function' ? options.nextOf(work) : null
-  page.innerHTML = `<div class="cs-sheet">${caseHtml(work, { ...options, next, showGaps })}</div>`
+  page.innerHTML = caseHtml(work, { ...options, next, showGaps })
   page.addEventListener('click', (e) => {
-    if (e.target === page || e.target.closest('[data-act="case-close"]')) {
-      closeCase()
+    if (e.target.closest('[data-act="case-close"]')) {
+      if (history.state && history.state.caseOpen) history.back()
+      else closeCase()
       return
     }
     const go = e.target.closest('[data-goto]')
@@ -208,8 +220,13 @@ export function openCase(work, options = {}) {
     if (nextBtn && typeof options.open === 'function') options.open(nextBtn.dataset.id)
   })
   document.body.appendChild(page)
+  document.documentElement.classList.add('case-open')
+  // The browser's Back button closes the page, like leaving a real page.
+  if (!history.state || !history.state.caseOpen) history.pushState({ caseOpen: true }, '')
+  addEventListener('popstate', onPop)
   addEventListener('keydown', onKey, true)
-  page.querySelector('.cs-close').focus({ preventScroll: true })
+  page.scrollTop = 0
+  page.querySelector('.cs-back').focus({ preventScroll: true })
   watchSections(page)
 }
 
@@ -225,14 +242,19 @@ function watchSections(page) {
       const a = links.get(entry.target.dataset.sec)
       if (a) a.classList.add('is-on')
     }
-  }, { root: page, rootMargin: '-30% 0px -60% 0px' })
+  }, { root: page, rootMargin: '-20% 0px -70% 0px' })
   for (const sec of page.querySelectorAll('.cs-sec')) spy.observe(sec)
+}
+
+function onPop() {
+  closeCase()
 }
 
 function onKey(e) {
   if (e.key !== 'Escape') return
   e.stopPropagation()
-  closeCase()
+  if (history.state && history.state.caseOpen) history.back()
+  else closeCase()
 }
 
 export function closeCase() {
@@ -240,5 +262,7 @@ export function closeCase() {
   spy = null
   const page = document.getElementById('case')
   if (page) page.remove()
+  document.documentElement.classList.remove('case-open')
+  removeEventListener('popstate', onPop)
   removeEventListener('keydown', onKey, true)
 }

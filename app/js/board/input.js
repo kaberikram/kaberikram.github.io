@@ -18,7 +18,7 @@ export function initInput({ stage, camera, board, director, ticker }) {
 
   function typingTarget(target) {
     if (!target || !target.closest) return false
-    return Boolean(target.closest('input, textarea, select, [contenteditable], #tune-panel, #bar, #sound'))
+    return Boolean(target.closest('input, textarea, select, [contenteditable], #tune-panel, #bar, #sound, #case'))
   }
 
   function newDrag(e, extra = {}) {

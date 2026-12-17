@@ -32,7 +32,7 @@ test('case studies: every live piece exists, and the home set reads in full', ()
   }
   for (const id of content.home) {
     const work = content.works.find((w) => w.id === id)
-    assert.ok(sectionsOf(work).length >= 3, `${id} has a full case study`)
+    assert.ok(sectionsOf(work).length >= 2, `${id} has a full case study`)
   }
 })
 
