@@ -28,10 +28,10 @@ const CASES = [
   ['pile it up', { layout: 'stack' }],
   ['show everything', { layout: 'scatter', kind: null }],
   ['spectacles', { tags: ['spectacles'] }],
-  ['volta', { focus: 'IH0309' }],
+  ['frame capture', { focus: 'IH0205' }],
   ['Reality to bend', { focus: 'IH0204' }],
   ['dreampop', { focus: 'IH0201' }],
-  ['MOMNTS', { focus: 'IH0202' }],
+  ['menu translator', { focus: 'IH0104' }],
 ]
 
 for (const [text, expected] of CASES) {
@@ -87,7 +87,7 @@ test('parse: never produces a Command that selects nothing for these asks', () =
 
 test('describe: speaks as the owner and counts honestly', () => {
   assert.equal(describe(parse('top 3 AR', content), content), 'Showing my proudest AR / Lenses work, top 3')
-  assert.equal(describe(parse('just the AR work', content), content), 'Showing my AR / Lenses work, 3 pieces')
-  assert.equal(describe(parse('volta', content), content), 'Going to Volta')
-  assert.equal(describe(parse('everything by year', content), content), 'Showing my work, all of it, 18 pieces, as a timeline')
+  assert.equal(describe(parse('just the AR work', content), content), 'Showing my AR / Lenses work, 7 pieces')
+  assert.equal(describe(parse('frame capture', content), content), 'Going to Frame capture')
+  assert.equal(describe(parse('everything by year', content), content), 'Showing my work, all of it, 20 pieces, as a timeline')
 })

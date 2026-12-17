@@ -1,0 +1,73 @@
+/* A case study: one short page over the board. See js/bar/case.js. */
+
+#case {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(28, 27, 26, 0.32);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: cs-in 0.22s ease-out;
+}
+
+@keyframes cs-in { from { opacity: 0; } }
+
+.cs-sheet {
+  max-width: 720px;
+  margin: 48px auto;
+  padding: 24px 32px 40px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(28, 27, 26, 0.22);
+}
+
+.cs-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cs-crumb { font-size: 12px; letter-spacing: 0.04em; color: #8f8780; }
+.cs-close {
+  width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--ink); font: 400 22px/1 var(--ui-font); cursor: pointer;
+}
+.cs-close:hover { background: rgba(40, 30, 25, 0.08); }
+
+.cs-title {
+  margin: 10px 0 0;
+  font-family: var(--brand-font);
+  font-size: 36px;
+  font-weight: 540;
+  line-height: 1.08;
+  font-variation-settings: "HAND" var(--hand);
+}
+
+.cs-facts { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 18px 0 0; }
+.cs-facts div { display: grid; gap: 2px; }
+.cs-facts dt { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #8f8780; }
+.cs-facts dd { margin: 0; font-size: 14px; font-weight: 500; }
+
+.cs-hero, .cs-pic { display: block; width: 100%; height: auto; border-radius: 12px; background: #f1eeea; }
+.cs-hero { margin-top: 22px; }
+.cs-pic { margin-bottom: 12px; }
+
+.cs-overview { margin: 22px 0 0; font-size: 17px; line-height: 1.55; }
+
+.cs-part, .cs-end { margin-top: 30px; }
+.cs-part h3, .cs-end h3, .cs-gaps h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.cs-part p, .cs-end p { margin: 6px 0 0; font-size: 15px; line-height: 1.6; color: #3d3935; }
+.cs-link { margin-top: 10px !important; }
+
+.cs-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 30px; }
+
+.cs-gaps {
+  margin-top: 34px; padding: 14px 18px;
+  border: 1.5px dashed #d9a441; border-radius: 12px; background: #fff8e8;
+}
+.cs-gaps ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
+
+@media (max-width: 700px) {
+  .cs-sheet { margin: 0; min-height: 100%; border-radius: 0; padding: 18px 20px 48px; }
+  .cs-title { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) { #case { animation: none; } }

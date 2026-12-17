@@ -11,10 +11,72 @@
   <link rel="stylesheet" href="app/css/base.css">
   <link rel="stylesheet" href="app/css/cards.css">
   <link rel="stylesheet" href="app/css/bar.css">
+  <link rel="stylesheet" href="app/css/case.css">
+  <style>
+    /* The opening screen, drawn before anything else loads (app/js/loader.js
+       lifts it): one card's window, looking slowly around its little room. */
+    #loader {
+      position: fixed; inset: 0; z-index: 40;
+      display: grid; place-items: center;
+      background:
+        radial-gradient(60% 45% at 50% 108%, rgba(247, 196, 180, 0.55), transparent 70%),
+        radial-gradient(70% 50% at 50% 0%, rgba(220, 228, 248, 0.5), transparent 70%),
+        #FFFFFF;
+      color: #1C1B1A;
+      transition: opacity 0.6s ease, transform 0.6s ease, visibility 0s linear 0.6s;
+    }
+    #loader[data-state="out"] { opacity: 0; transform: scale(1.03); visibility: hidden; pointer-events: none; }
+    .ld { display: grid; justify-items: center; gap: 18px; }
+    .ld-win {
+      position: relative; width: 132px; height: 88px;
+      border-radius: 14px; overflow: hidden;
+      background: #E9E4DF;
+      perspective: 260px; perspective-origin: 50% 50%;
+      animation: ld-look 2.6s ease-in-out infinite alternate;
+      box-shadow: 0 14px 30px -18px rgba(28, 27, 26, 0.45);
+    }
+    .ld-win i { position: absolute; }
+    .ld-win i::after { content: ""; position: absolute; inset: 0; }
+    .ld-t { left: 0; top: 0; width: 100%; height: 44px; transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(#DCE4F8, #F7C4B4); }
+    .ld-b { left: 0; bottom: 0; width: 100%; height: 44px; transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(#F7C4B4, #FBE3D8); }
+    .ld-l { left: 0; top: 0; width: 44px; height: 100%; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(to right, #FBE3D8, #DCE4F8); }
+    .ld-r { right: 0; top: 0; width: 44px; height: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(to left, #FBE3D8, #F7C4B4); }
+    .ld-t::after { background: linear-gradient(rgba(10, 8, 6, 0.28), rgba(10, 8, 6, 0.5)); }
+    .ld-b::after { background: linear-gradient(to top, rgba(255, 255, 255, 0.2), rgba(10, 8, 6, 0.3)); }
+    .ld-l::after { background: linear-gradient(to right, rgba(10, 8, 6, 0.12), rgba(10, 8, 6, 0.42)); }
+    .ld-r::after { background: linear-gradient(to left, rgba(10, 8, 6, 0.12), rgba(10, 8, 6, 0.42)); }
+    .ld-back { inset: 0; transform: translateZ(-44px); background: linear-gradient(135deg, #FBE3D8, #F7C4B4 55%, #DCE4F8); box-shadow: inset 0 0 18px rgba(10, 8, 6, 0.25); }
+    @keyframes ld-look {
+      0% { perspective-origin: 26% 36%; }
+      50% { perspective-origin: 62% 30%; }
+      100% { perspective-origin: 72% 66%; }
+    }
+    .ld-name { font: 560 21px/1 Kertas, Allo, Helvetica, sans-serif; letter-spacing: 0; }
+    .ld-line { width: 112px; height: 2px; border-radius: 2px; background: rgba(28, 27, 26, 0.1); overflow: hidden; }
+    .ld-line::before {
+      content: ""; display: block; height: 100%; background: #1C1B1A;
+      transform-origin: 0 50%; transform: scaleX(calc(0.08 + 0.92 * var(--got, 0)));
+      transition: transform 0.35s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ld-win { animation: none; perspective-origin: 40% 40%; }
+      #loader { transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+      #loader[data-state="out"] { transform: none; }
+    }
+  </style>
+  <noscript><style>#loader { display: none; }</style></noscript>
   <link rel="preload" href="app/content/content.json" as="fetch" crossorigin>
   <link rel="modulepreload" href="app/js/main.js">
 </head>
 <body>
+  <div id="loader" role="status" aria-live="polite">
+    <div class="ld">
+      <div class="ld-win" aria-hidden="true"><i class="ld-t"></i><i class="ld-r"></i><i class="ld-b"></i><i class="ld-l"></i><i class="ld-back"></i></div>
+      <div class="ld-name">Ikram Hakim</div>
+      <div class="ld-line" aria-hidden="true"></div>
+      <span class="sr-only">Loading the board</span>
+    </div>
+  </div>
   <div id="field" aria-hidden="true"></div>
 
   <main id="stage" aria-label="Work board">
@@ -42,6 +104,16 @@
     </p>
   </noscript>
 
+  <script>
+    // If the board never finishes (a script blocked, a very slow line), the
+    // opening screen still steps aside after a while.
+    setTimeout(function () {
+      var el = document.getElementById('loader')
+      if (!el) return
+      el.setAttribute('data-state', 'out')
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el) }, 900)
+    }, 15000)
+  </script>
   <script type="module" src="app/js/main.js"></script>
   <script type="module" src="app/js/brand/mark.js"></script>
 </body>

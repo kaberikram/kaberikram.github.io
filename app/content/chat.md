@@ -81,7 +81,7 @@ Q: a little about you
 A: I'm Ikram Hakim, a creative technologist in Kuala Lumpur. I do design and dev, and I'm trying to make the future of interactions: AR, mixed reality, and small worlds in the browser.
 Next: What do you make?
 Next: What are you proudest of?
-Next: Where are you based?
+Next: Where do you work?
 
 ## what I do
 Q: what do you do
@@ -116,9 +116,14 @@ Q: what is your favourite project
 Q: which project do you love most
 Q: show me your highlights
 Q: show me your proudest work
-A: Reality to bend. I'd been wanting to recreate this effect from Spike Jonze for so long, and when I could finally make it, the whole thing felt effortless and magical. Here are the ones I love most.
+Q: show me your best work
+Q: what are your top five
+Q: what should I look at first
+A: Reality to bend is my favourite. I'd been wanting to recreate this effect from Spike Jonze for so long, and when I could finally make it, the whole thing felt effortless and magical. The rest of my five: the Google Maps AR I worked on at GOWAAA, shown at Google I/O 2024, the Spectacles menu translator prototype that GOWAAA later shipped as a TripAdvisor app, TIC's games and tools, and Dimensional.
+A: My favourite is Reality to bend. Next to it: the Google Maps AR our GOWAAA team made, shown at Google I/O 2024; the menu translator prototype for Spectacles that later became a TripAdvisor app; the games and tools on TIC's site; and Dimensional. Tap any card for the case study.
 Show: show me your proudest work
-Next: What inspires you?
+Next: Tell me about the Google Maps AR
+Next: What is TIC Corp?
 Next: What are you working on now?
 
 ## now
@@ -128,11 +133,12 @@ Q: what are you up to these days
 Q: what is your latest project
 Q: what have you been making lately
 Q: what are you building right now
-A: Right now, a game! It's a TIC Corp collab with the artist Tep York (TY). It's still under wraps, so no spoilers yet. Meanwhile, here's the most recent stuff.
+Q: what is squeak
+Q: tell me about squeak
+A: Right now I'm building Squeak, a pocket-sized AI creature with a round screen. It takes voice notes and shows them on my laptop as a little dashboard. I'm trying out the apps on a phone first, before the hardware.
 Show: what's most recent
+Next: What are you proudest of?
 Next: What is TIC Corp?
-Next: Who is Tep York?
-Next: How was this site made?
 
 ## AR
 Q: do you do AR
@@ -143,9 +149,10 @@ Q: snap lenses
 Q: lens studio
 Q: have you worked with snapchat
 Q: do you make filters or lenses
-A: A lot of my AR lives on Snap Spectacles: small useful things like a teleprompter, a currency converter and a pomodoro timer, and Ghost Catch, a team game that came second at Snap AR Day London.
+A: A lot of my AR lives on Snap Spectacles: small useful things like a teleprompter, a currency converter and a pomodoro timer, and Ghost Catch, a team game that came second at Snap AR Day London. At GOWAAA I worked on more than 40 AR effects for brands, and I still make hand-tracking lenses for fun.
 Show: just the AR work
 Next: Did you win anything?
+Next: What is the menu translator?
 Next: What about mixed reality?
 
 ## awards
@@ -163,8 +170,11 @@ Q: do you make vr
 Q: quest games
 Q: what is dreampop
 Q: tell me about dreampop
-A: Dreampop is my mixed reality game for Quest, inspired by popping bubble wrap, bubble shooters and push-pop fidget toys. It's on the Meta Quest store! I also helped build Take a Leap, another Quest game.
-Show: Dreampop
+Q: what is floor is lava
+Q: what is take a leap
+Q: what is yeet my cake
+A: Dreampop is my mixed reality game for Quest, inspired by popping bubble wrap, bubble shooters and push-pop fidget toys. It's on the Meta Quest store! Floor is Lava is mine too, and at GOWAAA I helped build Take a Leap and Yeet my Cake.
+Show: Quest MR games
 Next: What do you make on the web?
 
 ## web
@@ -173,7 +183,7 @@ Q: do you make websites
 Q: creative coding
 Q: three.js
 Q: browser experiments
-A: In the browser I make small worlds. World End Tree grows out of Spotify listening data, Speakfall lets your words fall when you speak, Depth Warp builds a room out of one photo.
+A: In the browser I make small worlds. Speakfall lets your words fall when you speak, World End Tree grows out of Spotify listening data, and TIC's site has my games and Depth Warp. I also make sites for friends in music, like FU26 and figment therapy.
 Show: just the web work
 Next: What tools do you use?
 
@@ -194,7 +204,13 @@ Q: do you do ui ux
 Q: what's your background
 Q: where have you worked
 Q: work experience
-A: Both! Since March 2025 I've been a UI/UX designer at EPF, designing the i-Akaun app and looking after its design system. On the side I'm a contract creative developer for SHXFT, a Dubai studio: I built the MOMNTS face-AR editor, SCXPE and the studio's websites.
+Q: where do you work
+Q: where do you work now
+Q: who do you work for
+Q: what's your current job
+Q: are you working somewhere right now
+Q: what company do you work for
+A: Both! Since March 2025 I've been a UI/UX designer at EPF, designing the i-Akaun app and looking after its design system. On the side I'm a creative developer with SHXFT Studio in Dubai, since January 2026: I work on SCXPE and made the studio's site.
 Show: product
 Next: Can I hire you?
 
@@ -211,7 +227,8 @@ Q: who is in tic
 Q: who are ceeq ichu and amir
 A: TIC Corp, or laughwithtic, is a label by me, Ichu, Ceeq and Amir. We treat humour as interaction, interface and trust. We're best known for the Rat'teryx Jacket, a deadpan send-up of Arc'teryx, and we carry the joke into browser games, web tools, live visuals and drops. The shop is at [laughwithtic.com](https://www.laughwithtic.com/).
 Show: TIC Corp
-Next: What are you working on now?
+Next: What games are on TIC?
+Next: What is Depth Warp?
 
 ## hire
 Q: can I hire you
@@ -318,10 +335,10 @@ Q: google I/O
 Q: what did you do for google maps
 Q: singapore tourism board
 Q: AR in google maps
-A: With the GOWAAA team I helped make 15 geospatial AR experiences around Singapore, for the Singapore Tourism Board. They live inside Google Maps, part of a pilot Google announced at I/O 2024. I worked with the design team on concepts and built the experiences.
+A: At GOWAAA, I was part of the team behind 15 AR experiences in Google Maps for the Singapore Tourism Board. I helped with concepts, testing and development, including on-site tracking tests. Google showed the work at I/O 2024.
 Show: Geospatial AR
+Next: What is the menu translator?
 Next: What about mixed reality?
-Guess
 
 ## ghost catch story
 Q: tell me the ghost catch story
@@ -365,9 +382,9 @@ Q: what is tep york
 Q: who is ty
 Q: tell me about tep york
 Q: who are you making the game with
-A: Tep York, or TY, is an artist. TIC Corp and TY are making an online game together. More on that soon!
+A: Tep York, or TY, is an artist. With TIC we made TY LAJAK together, a lajak bike game where you ride TY's bike down Bukit Tunku and stay ahead of the police.
+Show: TIC Corp
 Next: What is TIC Corp?
-Next: What are you working on now?
 
 ## press
 Q: have you been featured anywhere
@@ -376,7 +393,7 @@ Q: have you been on codrops
 Q: has anyone written about you
 Q: features
 A: Codrops featured my drag-a-shirt-onto-a-model idea in 2025: [Try It On](https://tympanus.net/codrops/2025/06/06/try-it-on-a-playful-drag-and-drop-styling-ui/). I first made it for my friends at TIC.
-Show: Styling Canvas
+Show: TIC Corp
 Next: What is TIC Corp?
 Guess
 
@@ -387,7 +404,6 @@ Q: webxr
 Q: what are you doing on quest 3
 Q: is that running in the browser
 Q: how did you bend the room
-Q: what is dimensional
 A: Lately it's all WebXR on Quest 3 passthrough, built with Meta's IWSDK and Three.js, right in the browser. [Reality to bend](https://www.instagram.com/reel/DeWqH_5NShD/) lets you grab a wall and stretch it like taffy (thank you, Spike Jonze), and [Dimensional](https://www.instagram.com/reel/DdnQuD9tr1a/) stacks a video's frames on my real table so you can scrub it by hand.
 Show: Reality to bend
 Next: What are you proudest of?
@@ -402,32 +418,19 @@ Q: have you designed an app people actually use
 Q: tell me about your product design work
 Q: do you work on design systems
 A: I'm a UI/UX designer at EPF, Malaysia's retirement fund, since March 2025. I design flows and screens for the i-Akaun app, look after the Providence design system, and take prototypes out for real usability tests.
-Show: product
 Next: Can I hire you?
 Guess
 
 ## SHXFT
 Q: what is shxft
 Q: tell me about shxft
-Q: what is momnts
+Q: what is the shxft website
 Q: what do you do for shxft
 Q: do you work with a dubai studio
 Q: what is scxpe
-A: SHXFT is a creative tech studio in Dubai, and I've been a contract creative dev with them since December 2025. I built MOMNTS, a live face-AR editor, plus SCXPE, a photoreal 3D way to explore buildings in the browser.
-Show: MOMNTS
+A: SHXFT is a creative tech studio in Dubai, and I've been a creative developer with them since January 2026. I work on SCXPE, an AR-first platform for property developers, and I made the studio's site.
+Show: SCXPE
 Next: What do you make on the web?
-Guess
-
-## depth-vfx
-Q: what is depth-vfx
-Q: what is vtime
-Q: tell me about depth vfx
-Q: light becomes rays
-Q: cinematic vfx on a phone
-A: depth-vfx is a little real-time VFX toy for your phone camera: light turns into rays, like a film shot, live. It's at [vtime.vercel.app](https://vtime.vercel.app) (it'll ask for your camera).
-Show: depth-vfx
-Next: What do you make on the web?
-Guess
 
 ## co-founder
 Q: did you start a company
@@ -447,10 +450,140 @@ Q: did you make a currency converter
 Q: pomodoro timer on spectacles
 Q: when did you work on spectacles
 Q: what lenses have you made for snap spectacles
-A: All my Spectacles work happened between late 2024 and February 2025. I made small useful lenses: a teleprompter, a currency converter and a cozy pomodoro timer. And Ghost Catch, the hackathon game!
+A: All my Spectacles work happened between late 2024 and February 2025. I made small useful lenses: a teleprompter, a currency converter and a cozy pomodoro timer. The currency converter later grew into the menu translator. And Ghost Catch, the hackathon game!
 Show: just the AR work
 Next: Tell me the Ghost Catch story
 Guess
+
+## TIC games
+Q: what games are on tic
+Q: what is ty lajak
+Q: what is lajak
+Q: what is in colours
+Q: tic games
+Q: tell me about tic's web work
+A: TIC's site is a small arcade. TY LAJAK is a lajak bike runner we made with TY HARDWARE, and In Colours is a three-lane runner through a grey city where you run in the jacket and become the colour. There's also Depth Warp, a little photo tool.
+Show: TIC Corp
+Next: What is Depth Warp?
+Next: Who is Tep York?
+
+## depth warp
+Q: what is depth warp
+Q: how does depth warp work
+Q: tell me about depth warp
+Q: the room from one photo
+A: Depth Warp turns one photo into a depth map and stretches it, chasing that Spike Jonze feeling from Apple's HomePod ad, the one where the whole room bends. It runs right in your browser, the photo never leaves your phone, and you can save a 15-second clip. It lives on [TIC's site](https://www.laughwithtic.com/depthwarp).
+Show: TIC Corp
+Next: What games are on TIC?
+
+## menu translator
+Q: what is the menu translator
+Q: tell me about the menu translator
+Q: tripadvisor
+Q: did you work on a tripadvisor app
+Q: translation on spectacles
+A: At GOWAAA I worked on the early prototype of a menu translator for Snap Spectacles: look at a menu and it translates the dishes and converts the prices into your currency. GOWAAA later shipped it as a TripAdvisor app.
+Show: Menu translator
+Next: Tell me about your AR work
+
+## dimensional
+Q: what is dimensional
+Q: tell me about dimensional
+Q: the video on the table
+Q: scrub a video by hand
+A: Dimensional is a WebXR piece on Quest 3 passthrough. It slices a video into frames and stacks them along a time axis on a real table, and you scrub through time by sliding your fingertip along a filmstrip. I built it solo with IWSDK and Three.js. Demo coming soon!
+Show: Dimensional
+Next: What is Reality to bend?
+
+## frame capture
+Q: what is frame capture
+Q: tell me about frame capture
+Q: the photo sticker thing
+Q: what's your newest quest piece
+A: Frame capture is a Meta Quest WebXR piece: pinch a frame in the air and it photographs the room. Depth makes it 3D. Peel it off like a vinyl sticker and stick it on a real wall.
+Show: Frame capture
+Next: What is Dimensional?
+
+## client AR
+Q: what did you make for brands
+Q: client AR
+Q: have you worked with dyson
+Q: what brands have you worked with
+Q: brand filters
+A: At GOWAAA I worked on more than 40 AR effects for brands, things like a Dyson vacuum simulation, an AR chatbot with ChatGPT, a shoe try-on and a location-based AR game for Singapore tourism.
+Show: Client AR at GOWAAA
+Next: Tell me about the Google Maps AR
+
+## personal lenses
+Q: do you make lenses for fun
+Q: personal lenses
+Q: hand tracking
+Q: tiktok effects
+Q: instagram filters
+A: I make lenses for fun on Snapchat, TikTok and Instagram, and a lot of them are built around hand tracking, like hand-type, hand-lock and reality-knob.
+Show: Personal AR lenses
+Next: Tell me about your AR work
+
+## world end tree
+Q: what is world end tree
+Q: tell me about world end tree
+Q: the spotify tree
+Q: spotify visualiser
+A: World End Tree grows a tree out of your Spotify listening history. It's older work now, but still a favourite of mine for visual UI and sound effects.
+Show: World End Tree
+Next: What do you make on the web?
+
+## speakfall
+Q: what is speakfall
+Q: tell me about speakfall
+Q: words that fall
+A: Speakfall is a little phone piece: speak into the mic and your words appear at the top of the screen, then fall under gravity. Try it at [speakfall.vercel.app](https://speakfall.vercel.app).
+Show: Speakfall
+Next: What do you make on the web?
+
+## colorsnap
+Q: what is colorsnap
+Q: tell me about colorsnap
+Q: recolour app
+A: ColorSnap is a camera web app that recolours objects: pick a thing in the picture and a new colour, and it changes just that. Try it at [colorsnap-five.vercel.app](https://colorsnap-five.vercel.app).
+Show: ColorSnap
+Next: What do you make on the web?
+
+## imaginarium
+Q: what is imaginarium
+Q: tell me about imaginarium
+Q: junong
+A: IMAGINARIUM is AR work I did for a client. You can see the artwork on [junong.co](https://junong.co).
+Show: IMAGINARIUM
+Next: What did you make for brands?
+
+## music sites
+Q: what is fu26
+Q: what is figment therapy
+Q: who is cyndaquil
+Q: do you make websites for musicians
+Q: lyrics site
+Q: album website
+A: I make sites for friends in music. FU26 is the lyrics site for Forever Underground 2026 by lucidrari and Concerto: tap a track and its lyric sheet opens in 3D. figment therapy is cyndaquil's debut EP page, handwritten, where each track opens its own visualizer.
+Show: FU26
+Next: What do you make on the web?
+
+## studio sites
+Q: what is frxme
+Q: what is astral angels
+Q: have you made studio websites
+Q: client websites
+A: A few studio and collective sites: FRXME, Astral Angels (a Kuala Lumpur music and visual collective, with a roster of ten artists) and SHXFT's own site in Dubai.
+Show: Astral Angels
+Next: Can I hire you?
+
+## case study
+Q: can I read more about a project
+Q: is there a case study
+Q: more detail on a project
+Q: how do I see more
+A: Tap any card on the board, then Case study. Each one is a short page: what it is, my part, and a few pictures.
+Next: Show me your proudest work
 
 ## age
 Q: how old are you

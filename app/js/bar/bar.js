@@ -17,6 +17,7 @@ import { hasFilter, toHash } from '../brain/command.js'
 import { escapeHtml, hashString, roughEdge } from '../util.js'
 import { cue } from '../cue.js'
 import { answerHtml } from '../chat/script.js'
+import { hasCase, openCase } from './case.js'
 
 const SORTS = [['proud', 'proudest'], ['recent', 'newest'], ['oldest', 'earliest']]
 const LAYOUTS = [['scatter', 'a board'], ['grid', 'a grid'], ['timeline', 'a timeline'], ['stack', 'a stack']]
@@ -476,7 +477,8 @@ export function createBar({ content, director, mount, chat = null }) {
     const work = content.byId.get(state.focus)
     const at = state.results.indexOf(work.id)
     const many = state.results.length > 1
-    const links = (work.links || []).map((link) => `<a class="pill" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">${escapeHtml(link.label)}</a>`).join('')
+    const links = (hasCase(work) ? '<button type="button" class="pill dark" data-act="case">Case study</button>' : '') +
+      (work.links || []).map((link) => `<a class="pill" href="${escapeHtml(link.url)}" target="_blank" rel="noopener">${escapeHtml(link.label)}</a>`).join('')
     detail.innerHTML = `
       <div class="d-top">
         <span class="d-kind"><i class="dab" style="--dab:${content.kindById.get(work.kind).dab}"></i>${escapeHtml(kindLabel(work.kind))}</span>
@@ -517,7 +519,10 @@ export function createBar({ content, director, mount, chat = null }) {
       return
     }
     const act = target.dataset.act
-    if (act === 'close') director.back()
+    if (act === 'case') {
+      const work = content.byId.get(director.getState().focus)
+      if (work) openCase(work, { kindLabel: kindLabel(work.kind) })
+    } else if (act === 'close') director.back()
     else if (act === 'next') director.next(1)
     else if (act === 'prev') director.next(-1)
   })

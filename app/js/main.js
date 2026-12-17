@@ -7,6 +7,7 @@ import { createEngine } from './board/engine.js'
 import { initTune } from './dev/tune.js'
 import { createSound } from './sound/sound.js'
 import { loadChat } from './chat/chat.js'
+import { warmCovers, liftLoader } from './loader.js'
 
 bootSettings()
 
@@ -25,6 +26,9 @@ let director = null
 
 try {
   const content = await loadContent()
+  // The pictures load while the board is built, so every card arrives with
+  // its window already lit.
+  const covers = warmCovers(content.works)
 
   const { camera, board, director: made, ticker } = createEngine({ content, stage, world, field: document.getElementById('field') })
   director = made
@@ -44,6 +48,8 @@ try {
     ],
   })
 
+  await covers
+  liftLoader()
   director.deal()
   ready = true
 
@@ -61,4 +67,5 @@ try {
 } catch (error) {
   console.error(error)
   document.documentElement.classList.add('failed')
+  liftLoader()
 }
