@@ -180,11 +180,25 @@ html.three-dish .a-dish .tag{visibility:hidden}
 .svcs li span{font-size:.62em;font-weight:400;color:var(--ink);width:.5em;flex:none;transform:translateY(.12em)}
 .cta{display:block;cursor:pointer;transform-origin:100% 60%;transition:transform .45s var(--ease)}
 .a-contact{justify-self:end;align-self:center;padding-bottom:12px}
-.cta b{display:flex;align-items:center;gap:.3em;font-weight:400;font-size:clamp(38px,3.75vw,72px);line-height:1.04;letter-spacing:-.012em}
+.cta b{display:flex;align-items:center;gap:.3em;font-weight:100;font-size:clamp(38px,3.75vw,72px);line-height:1.04;letter-spacing:-.012em}
 .cta em{display:block;font-style:normal;color:var(--ink);font-size:clamp(28px,2.71vw,52px);font-weight:100;line-height:1.15;transition:color .5s var(--ease)}
 .cta:hover{transform:scale(1.05)}
 .cta svg{width:.62em;height:.62em;flex:none;transition:transform .45s var(--ease-out)}
 .cta:hover svg{transform:translateX(.16em)}
+.cta .lt{display:inline-flex;white-space:pre}
+/* every 5 s a glint runs through "contact us": each letter hops, thickens and catches the Ej crystal's blue, then the arrow
+   takes the push. Hovering plays it straight away. Only runs while About is open. */
+.cta .lt i{display:inline-block;font-style:normal;animation:ctaHop 5s calc(var(--i) * 65ms) infinite both paused}
+.cta svg{overflow:visible}
+.cta svg .ar{animation:ctaArrow 5s .62s infinite both paused}
+body.is-about .cta .lt i,body.is-about .cta svg *{animation-play-state:running}
+.cta:hover .lt i{animation:ctaHop2 5s calc(var(--i) * 45ms) infinite both}
+.cta:hover svg .ar{animation-name:ctaArrow2;animation-delay:.42s}
+@keyframes ctaHop{0%,14%,100%{transform:none;color:inherit;-webkit-text-stroke:0 #1d5fae}4%{transform:translateY(-.17em) rotate(-4deg);color:#1d5fae;-webkit-text-stroke:.034em #1d5fae}8.5%{transform:translateY(.035em) rotate(1deg);color:#6fb4e6;-webkit-text-stroke:.018em #6fb4e6}}
+@keyframes ctaHop2{0%,14%,100%{transform:none;color:inherit;-webkit-text-stroke:0 #1d5fae}4%{transform:translateY(-.17em) rotate(-4deg);color:#1d5fae;-webkit-text-stroke:.034em #1d5fae}8.5%{transform:translateY(.035em) rotate(1deg);color:#6fb4e6;-webkit-text-stroke:.018em #6fb4e6}}
+@keyframes ctaArrow{0%,13%,100%{transform:none}5%{transform:translateX(7px)}9%{transform:translateX(-1.5px)}}
+@keyframes ctaArrow2{0%,13%,100%{transform:none}5%{transform:translateX(7px)}9%{transform:translateX(-1.5px)}}
+@media (prefers-reduced-motion:reduce){.cta .lt i,.cta svg *{animation:none!important}}
 .cta:focus-visible{outline:1px solid currentColor;outline-offset:10px}
 .cta:hover em{color:var(--mute)}
 footer{border-top:1px solid var(--hair);padding:34px 0 40px;display:grid;grid-template-columns:1fr 1fr;font-size:13px;font-weight:300;row-gap:46px}
@@ -355,7 +369,7 @@ body.pre .zhint,body.is-project .zhint,body.is-about .zhint{opacity:0}
       <div class="a-row">
         <div><h3>service</h3><ul class="svcs" id="svcs"></ul></div>
         <div class="a-pic"><img alt="Ej" src="media/ej-crystal.png"></div>
-        <div class="a-contact"><a class="cta mailto"><b>contact us<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h19M14 5l7 7-7 7"/></svg></b><em>let’s hear your vision</em></a></div>
+        <div class="a-contact"><a class="cta mailto" aria-label="contact us, let’s hear your vision"><b><span class="lt" aria-hidden="true"><i style="--i:0">c</i><i style="--i:1">o</i><i style="--i:2">n</i><i style="--i:3">t</i><i style="--i:4">a</i><i style="--i:5">c</i><i style="--i:6">t</i><i style="--i:7"> </i><i style="--i:8">u</i><i style="--i:9">s</i></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1" aria-hidden="true"><path class="ar" d="M2 12h19M14 5l7 7-7 7"/></svg></b><em>let’s hear your vision</em></a></div>
       </div>
       <footer>
         <ul><li><a class="u" data-go="home">project</a></li><li><a class="u" data-go="about">about</a></li><li><a class="u mailto">contact</a></li></ul>
