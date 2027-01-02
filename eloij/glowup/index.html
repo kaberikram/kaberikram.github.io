@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Eloij Studio, the glow up</title>
+<meta name="description" content="Drag from the first draft to the final Eloij Studio home page.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c9bbff">
+<meta property="og:title" content="Eloij Studio, the glow up">
+<meta property="og:description" content="Drag from the first draft to the final home page.">
+<meta property="og:image" content="https://kaberikram.github.io/eloij/glowup/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="art/ej.webp">
+<link rel="preload" href="bagel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Bagel;src:url(bagel.woff2) format('woff2');font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{--ink:#121212;background:#c9bbff;color:var(--ink);font:400 16px/1.4 Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+main{position:fixed;inset:0;overflow:hidden}
+#logo{position:absolute;pointer-events:none;opacity:0}
+#card{position:absolute;left:0;top:0;will-change:transform;touch-action:pan-y}
+.page{position:absolute;inset:0;border-radius:20px;overflow:hidden;background:#f6f6f4}
+.page img{position:absolute;top:0;height:100%;max-width:none;opacity:0;transition:opacity .22s ease;pointer-events:none}
+.page img.on{opacity:1}
+#scene{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+#clip{position:absolute;inset:0}
+.dish{position:absolute;left:-150px;top:-150px;width:300px;height:300px;will-change:transform;pointer-events:none}
+.dish canvas{width:100%;height:100%;display:block}
+.dish i{position:absolute;inset:54px;pointer-events:auto;cursor:pointer}
+.tool{position:absolute;left:0;top:0;will-change:transform;pointer-events:none;visibility:hidden}
+#cap{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:20px}
+#cap h1{font:400 30px/1.05 Bagel,Roboto,sans-serif}
+#cap p{margin-top:5px;max-width:46ch}
+#cap .txt{will-change:transform;min-width:0}
+.acts{display:flex;gap:10px;flex:none}
+.btn{display:grid;place-items:center;height:46px;border-radius:23px;background:var(--ink);color:var(--btn,#fff);padding:0 20px;font-weight:500;white-space:nowrap;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+#play{width:46px;padding:0}
+#play svg{width:16px;height:16px;fill:currentColor;display:block}
+#play .b,#play.on .a{display:none}#play.on .b{display:block}
+.btn:active{transform:scale(.94)}
+.btn:focus-visible,#knob:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+@media (hover:hover) and (pointer:fine){.btn:hover{transform:scale(1.05)}.btn:active{transform:scale(.94)}}
+#rail{position:absolute;touch-action:none;cursor:pointer}
+#rope{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#rope path{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.tick{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}
+.tick b{position:absolute;left:-24px;width:48px;top:-46px;text-align:center;font:400 20px/1 Bagel,Roboto,sans-serif}
+.tick::after{content:"";position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+#knob{position:absolute;left:0;top:0;border-radius:50%;background:#fff;color:#121212;display:grid;place-items:center;cursor:grab;touch-action:none;will-change:transform;border:4px solid #121212;outline:0}
+#knob.held{cursor:grabbing}
+#knob span{font:400 42px/1 Bagel,Roboto,sans-serif;will-change:transform;display:grid;place-items:center}
+#knob img{height:54px;display:block;pointer-events:none}
+#hint{position:absolute;left:0;top:0;font:400 18px/1 Bagel,Roboto,sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .2s}
+#bits{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+@media (max-width:640px){#cap h1{font-size:25px}#cap p{font-size:15px}.btn{padding:0 16px}.tick b{font-size:16px;top:-38px}.tick::after{width:10px;height:10px;left:-5px;top:-5px}#knob span{font-size:32px}#knob img{height:40px}.page{border-radius:16px}}
+@media (max-height:600px){#cap p{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div id="card">
+    <div class="page" id="page"></div>
+    <div id="clip"><div id="scene"></div></div>
+    <img id="logo" src="art/logo.webp" alt="">
+  </div>
+  <div id="cap">
+    <div class="txt" aria-live="polite"><h1></h1><p></p></div>
+    <div class="acts"><button class="btn" id="play" aria-label="Play through every version"><svg class="a" viewBox="0 0 16 16"><path d="M4 2.2v11.6a1 1 0 0 0 1.5.85l9-5.8a1 1 0 0 0 0-1.7l-9-5.8A1 1 0 0 0 4 2.2z"/></svg><svg class="b" viewBox="0 0 16 16"><rect x="2.5" y="1.5" width="4" height="13" rx="1.5"/><rect x="9.5" y="1.5" width="4" height="13" rx="1.5"/></svg></button><a class="btn" id="open" target="_blank" rel="noopener">Open it</a></div>
+  </div>
+  <div id="rail"><svg id="rope" aria-hidden="true"><path/></svg><div id="ticks" aria-hidden="true"></div><div id="hint" aria-hidden="true">drag me</div>
+    <div id="knob" role="slider" tabindex="0" aria-label="Version" aria-orientation="horizontal"><span></span></div></div>
+</main>
+<canvas id="bits" aria-hidden="true"></canvas>
+<script>
+'use strict';
+/* ---------- the versions. dish art, page and magnifier are cut from the real home pages ---------- */
+const A=[[497,240],[720,240],[943,240],[497,463],[720,463],[943,463],[497,686],[720,686],[943,686]].map(p=>[...p,1]),
+      B=[[502,253],[720,253],[938,253],[502,471],[720,471],[938,471],[502,689],[720,689],[938,689]].map(p=>[...p,1]),
+      F=[[502,277,0],[502,362,1],[938,277,0],[720,362,1],[938,362,1],[502,580,1],[502,713,0],[720,580,1],[938,580,1]];   // v12 with "graphic design" picked
+const V=[
+ {n:'1', art:'1', at:A,page:'1', tool:'hand',bg:'#c9bbff',url:'../',    t:'First crystals',       d:'Nine projects, nine little crystals, one magnifying glass.'},
+ {n:'3', art:'3', at:A,page:'1', tool:'hand',bg:'#ff9fd0',url:'../v3/', t:'Crystals become the art',d:'Each one now grows into the shape of its project.'},
+ {n:'4', art:'4', at:A,page:'1', tool:'hand',bg:'#93d9a6',url:'../v4/', t:'Sharper crystals',     d:'Cut facets, so they catch the light.'},
+ {n:'5', art:'5', at:B,page:'5', tool:'arm', bg:'#ffd75a',url:'../v5/', t:'Hello, robot arm',     d:'The magnifying glass gets someone to hold it.'},
+ {n:'6', art:'6', at:B,page:'5', tool:'arm2',bg:'#8fcbff',url:'../v6/', t:'Thicker glass',        d:'Heavier slides and real shadows.'},
+ {n:'7', art:'7', at:B,page:'5', tool:'rail',bg:'#ff9d86',url:'../v7/', t:'The arm gets a rail',  d:'A clear lens, sliding up and down on steel.'},
+ {n:'8', art:'8', at:B,page:'8', tool:'lens',bg:'#cdd8d6',url:'../v8/', t:'Jo picks the look',    d:'New artwork on paper, and the arm retires.'},
+ {n:'9', art:'8', at:B,page:'8', tool:null,bg:'#b9e3e6',url:'../v9/', t:'Zoom right in',        d:'Scroll to get close, drag to look around.',zoom:1.9},
+ {n:'12',art:'8', at:F,page:'12',tool:'lens',bg:'#e3c8ff',url:'../v12/',t:'Filters that shuffle', d:'Pick a service and the dishes rearrange.'},
+ {n:'14',art:'14',at:B,page:'8', tool:'lens',bg:'#2946e6',url:'../v14/',t:'The final one',        d:'Ready for eloijstudio.com.',ink:'#ffffff',btn:'#2946e6',last:1}];
+const TOOLS={hand:[1068,342.5,351.5,340],arm:[1068,0,372,900],arm2:[1068.5,0,371.5,900],rail:[1066.5,0,371,900],lens:[1025,232.5,362.5,374.5]};
+const N=V.length,$=s=>document.querySelector(s),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const logo=$('#logo'),card=$('#card'),page=$('#page'),clip=$('#clip'),scene=$('#scene'),cap=$('#cap'),txt=$('#cap .txt'),rail=$('#rail'),rope=$('#rope path'),knob=$('#knob'),face=$('#knob span'),hint=$('#hint'),play=$('#play');
+
+/* a spring: pulls toward its target, carries its speed when interrupted */
+class Spring{constructor(x,k,c){this.x=this.to=x;this.v=0;this.k=k;this.c=c}
+  step(h){this.v+=(-this.k*(this.x-this.to)-this.c*this.v)*h;this.x+=this.v*h}
+  get still(){return Math.abs(this.v)<.01&&Math.abs(this.x-this.to)<.001}}
+
+/* ---------- art ---------- */
+const art={};
+function loadArt(k){return art[k]||(art[k]=new Promise(r=>{const i=new Image();i.onload=()=>(i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>{art[k].img=i;r(i)});i.src=`art/dishes-${k}.webp`}))}
+const pages={};for(const k of ['1','5','8','12']){const i=new Image();i.alt='';i.src=`art/page-${k}.webp`;page.append(i);pages[k]=i}
+const tools={};for(const k in TOOLS){const i=new Image(),[x,y,w,h]=TOOLS[k];i.alt='';i.className='tool';i.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px`;i.src=`art/tool-${k}.webp`;tools[k]=i}
+const dishes=A.map((p,i)=>{const el=document.createElement('div');el.className='dish';const cv=document.createElement('canvas');cv.width=cv.height=480;el.append(cv,document.createElement('i'));scene.append(el);
+  const d={i,el,cx:cv.getContext('2d'),art:null,want:'1',wait:0,t:-1,dir:1,turn:true,high:1,
+    x:new Spring(p[0],170,17),y:new Spring(p[1],170,17),s:new Spring(1,190,16),q:new Spring(0,420,13),r:new Spring(0,200,11)};
+  el.lastChild.addEventListener('click',()=>{if(d.t<0){d.turn=false;d.high=.8;d.dir=Math.random()<.5?-1:1;d.t=0}});return d});
+for(const k in tools)scene.append(tools[k]);
+function draw(d){const a=art[d.want]&&art[d.want].img;if(!a)return false;if(d.art===d.want)return true;d.cx.clearRect(0,0,480,480);d.cx.drawImage(a,d.i%3*480,(d.i/3|0)*480,480,480,0,0,480,480);d.art=d.want;return true}
+
+/* ---------- state ---------- */
+let idx=-1,held=false,playing=0,W,H,k,ox,narrow,rw,pad,kr,ry;
+const P=new Spring(0,120,15),sag=new Spring(0,520,11),stretch=new Spring(0,300,14),pop=new Spring(1,420,13),tilt=new Spring(0,150,9),squash=new Spring(0,260,11),
+  zoom=new Spring(1,120,15),say=new Spring(0,300,17),arm={key:null,want:'hand',x:new Spring(560,110,13),sway:new Spring(0,70,6)};
+
+/* ---------- layout ---------- */
+function measure(){const vw=document.documentElement.clientWidth,vh=innerHeight;narrow=vw/vh<.95;const below=narrow?250:vh<600?170:236,top=narrow?Math.max(28,vh*.05):Math.max(26,vh*.045);
+  const sw=narrow?760:1440;k=Math.min((vw-(narrow?32:96))/sw,(vh-below-top)/900);W=sw*k;H=900*k;ox=narrow?340*k:0;
+  const free=Math.max(0,vh-top-H-below),y=top+free*.45;card.style.left=(vw-W)/2+'px';card.style.top=y+'px';card.style.width=W+'px';card.style.height=H+'px';
+  for(const i in pages)pages[i].style.left=-ox+'px';logo.style.cssText=`left:${590*k-ox}px;top:${20*k}px;width:${260*k}px`;
+  const cw=Math.min(Math.max(W,narrow?vw-32:620),vw-32);cap.style.width=cw+'px';cap.style.left=(vw-cw)/2+'px';cap.style.top=y+H+(narrow?20:18)+'px';
+  rw=cw;rail.style.width=rw+'px';rail.style.left=(vw-rw)/2+'px';const rh=vh<600?84:120;rail.style.height=rh+'px';rail.style.top=y+H+(vh<600?78:narrow?112:106)+'px';ry=rh*.56;
+  kr=narrow?31:vh<600?36:43;pad=kr;knob.style.width=knob.style.height=kr*2+'px';knob.style.margin=`${-kr}px 0 0 ${-kr}px`;
+  bits.width=vw*Math.min(2,devicePixelRatio);bits.height=vh*Math.min(2,devicePixelRatio);wake()}
+const xAt=p=>lerp(pad,rw-pad,p/(N-1)),ticks=V.map(v=>{const e=document.createElement('div');e.className='tick';e.innerHTML=`<b>${v.last?'final':v.n}</b>`;$('#ticks').append(e);return e});
+
+/* ---------- colour ---------- */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),bgs=V.map(v=>rgb(v.bg));
+function paint(p){const i=clamp(Math.floor(p),0,N-2),t=clamp(p-i,0,1),e=t*t*(3-2*t);document.body.style.backgroundColor=`rgb(${bgs[i].map((c,j)=>Math.round(lerp(c,bgs[i+1][j],e)))})`}
+
+/* ---------- changing version ---------- */
+function go(i,dir){if(i===idx)return;const first=idx<0,v=V[i],was=V[idx];dir=dir||Math.sign(i-idx)||1;idx=i;
+  dishes.forEach((d,j)=>{const col=j%3,row=j/3|0,order=(dir>0?col:2-col)+row*.75;d.want=v.art;const [x,y,s]=v.at[j];
+    d.x.to=x;d.y.to=y;d.s.to=s;d.dir=dir;
+    if(calm){draw(d);return}
+    if(!first){const flip=!was||was.art!==v.art;if(d.t<0||!flip){if(d.t<0){d.wait=order*.042;d.turn=flip;d.high=flip?1:.35;d.t=-.5}}else d.turn=true}});
+  for(const q in pages)pages[q].classList.toggle('on',q===v.page);
+  arm.want=v.tool;zoom.to=v.zoom||1;
+  $('#cap h1').textContent=v.t;$('#cap p').textContent=v.d;say.x=first?0:dir*26;say.v=0;say.to=0;
+  const o=$('#open');o.href=v.url;o.setAttribute('aria-label','Open '+(v.last?'the final version':'version '+v.n)+' in a new tab');
+  face.innerHTML=v.last?'<img src="art/ej.webp" alt="">':v.n;pop.x=.55;pop.v=6;
+  document.body.style.setProperty('--ink',v.ink||'#121212');document.body.style.setProperty('--btn',v.btn||'#fff');
+  knob.setAttribute('aria-valuemin',1);knob.setAttribute('aria-valuemax',N);knob.setAttribute('aria-valuenow',i+1);knob.setAttribute('aria-valuetext',(v.last?'Final version':'Version '+v.n)+': '+v.t);
+  $('meta[name=theme-color]').content=v.bg;
+  if(!first){squash.v+=5;if(v.last&&!calm)setTimeout(()=>{if(idx===N-1)burst()},430)}
+  wake()}
+
+/* ---------- one dish: crouch, leap, flip, land, wobble ---------- */
+const AIR=.5;
+function dishStep(d,h){for(const s of [d.x,d.y,d.s,d.q,d.r])s.step(h);
+  if(d.t===-.5){d.wait-=h;if(d.wait<=0)d.t=0;else return}
+  if(d.t>=0){d.t+=h/AIR;if(d.turn&&d.t>=.5&&d.art!==d.want&&!draw(d))d.t=.5;     // edge-on: swap the art. waits here if it is still loading
+    if(d.t>=1){d.t=-1;d.q.v+=6.5*d.high+1.5;d.r.v+=d.dir*26*d.high;if(d.art!==d.want){d.t=0;d.turn=true;d.high=1}}}}
+function dishDraw(d){let lift=0,fx=1,crouch=0;if(d.t>=0){const t=d.t;lift=Math.sin(Math.PI*t)*132*d.high;if(d.turn)fx=Math.abs(Math.cos(Math.PI*t));crouch=.13*Math.sin(Math.PI*clamp(t/.22,0,1))*d.high}
+  const q=d.q.x+crouch-(d.t>=0?.1*Math.sin(Math.PI*d.t)*d.high:0),s=Math.max(0,d.s.x),z=zoom.x,cx=720,cy=471;
+  const x=cx+(d.x.x-cx)*z,y=cy+(d.y.x-cy)*z-lift;
+  d.el.style.transform=`translate(${x.toFixed(2)}px,${(y+q*85).toFixed(2)}px) rotate(${(d.r.x+(d.t>=0?d.dir*10*Math.sin(Math.PI*2*d.t)*d.high:0)).toFixed(2)}deg) scale(${Math.max(.015,s*z*fx*(1+q)).toFixed(4)},${Math.max(0,s*z*(1-q)).toFixed(4)})`;
+  d.el.style.zIndex=d.t>=0?2:1}
+
+/* ---------- crystal shards for the last stop ---------- */
+const bits=$('#bits'),bx=bits.getContext('2d');let shards=[];
+function burst(){const r=card.getBoundingClientRect(),cs=['#c9bbff','#ff9fd0','#93d9a6','#ffd75a','#8fcbff','#ff9d86','#ffffff'];
+  for(let i=0;i<84;i++){const a=-Math.PI/2+(Math.random()-.5)*2.5,s=420+Math.random()*820,n=4+(Math.random()*2|0);
+    shards.push({x:r.left+r.width*(.2+.6*Math.random()),y:r.top+r.height*(.25+.5*Math.random()),vx:Math.cos(a)*s,vy:Math.sin(a)*s,a:Math.random()*6,w:(Math.random()-.5)*14,c:cs[i%7],
+      p:Array.from({length:n},(_,j)=>{const t=j/n*6.283,l=(j%2?.55:1)*(7+Math.random()*9);return[Math.cos(t)*l,Math.sin(t)*l*.62]})})}wake()}
+function bitsStep(h){for(const s of shards){s.vy+=1500*h;s.vx*=1-.8*h;s.x+=s.vx*h;s.y+=s.vy*h;s.a+=s.w*h}shards=shards.filter(s=>s.y<innerHeight+40)}
+function bitsDraw(){const d=Math.min(2,devicePixelRatio);bx.setTransform(d,0,0,d,0,0);bx.clearRect(0,0,innerWidth,innerHeight);
+  for(const s of shards){bx.save();bx.translate(s.x,s.y);bx.rotate(s.a);bx.fillStyle=s.c;bx.beginPath();s.p.forEach((p,i)=>i?bx.lineTo(...p):bx.moveTo(...p));bx.closePath();bx.fill();
+    bx.fillStyle='rgba(18,18,18,.16)';bx.beginPath();bx.moveTo(0,0);bx.lineTo(...s.p[0]);bx.lineTo(...s.p[1]);bx.closePath();bx.fill();bx.restore()}}
+
+/* ---------- frame ---------- */
+let raf=0,last=0;function wake(){if(!raf){last=0;raf=requestAnimationFrame(frame)}}
+const all=[P,sag,stretch,pop,tilt,squash,zoom,say,arm.x,arm.sway];
+function frame(now){let dt=last?Math.min(.05,(now-last)/1000):.016;last=now;
+  for(let left=dt;left>0;left-=1/240){const h=Math.min(left,1/240);
+    for(const s of all)s.step(h);if(!held)sag.to=9;
+    stretch.to=clamp(Math.abs(P.v)*.035,0,.38);tilt.to=clamp(P.v*3.2,-20,20);
+    if(arm.key!==arm.want){arm.x.to=arm.key&&!calm?640:arm.x.x;if(!arm.key||calm||arm.x.x>430){if(arm.key)tools[arm.key].style.visibility='hidden';arm.key=arm.want;if(arm.key){tools[arm.key].style.visibility='visible';if(calm)arm.x.x=0;else if(arm.x.x<430)arm.x.x=560;arm.x.to=0}}}
+    for(const d of dishes)dishStep(d,h);if(shards.length)bitsStep(h)}
+  const near=clamp(Math.round(P.x),0,N-1);if(near!==idx)go(near,Math.sign(P.v)||Math.sign(near-idx));
+  draw1();
+  const busy=held||shards.length||arm.key!==arm.want||all.some(s=>!s.still)||dishes.some(d=>d.t!==-1||!d.x.still||!d.y.still||!d.s.still||!d.q.still||!d.r.still);
+  raf=busy?requestAnimationFrame(frame):0}
+function draw1(){paint(P.x);
+  const sq=squash.x*.035;card.style.transform=calm?'':`rotate(${(clamp(P.v,-9,9)*-.22).toFixed(3)}deg) scale(${(1+sq).toFixed(4)},${(1-sq).toFixed(4)})`;
+  scene.style.transform=`translate(${-ox}px,0) scale(${k})`;
+  const out=clamp(1-(zoom.x-1)/.35,0,1)*420;logo.style.opacity=clamp((zoom.x-1.1)*3,0,1);clip.style.clipPath=zoom.x>1.01?`inset(${-out}px round ${narrow?16:20}px)`:'none';
+  dishes.forEach(dishDraw);
+  const t=arm.key&&tools[arm.key];if(t){const hang=arm.key!=='hand'&&arm.key!=='lens',sc=narrow?.62:1;const sx=narrow?(hang?-340:-318):0;
+    t.style.transformOrigin=narrow?'100% 62%':hang?'100% 20%':'50% 50%';t.style.transform=`translate(${(arm.x.x+sx).toFixed(2)}px,0) rotate(${(clamp(arm.x.v*.006,-16,16)+clamp(P.v*(hang?-.5:1.3),-14,14)).toFixed(2)}deg) scale(${sc})`}
+  txt.style.transform=`translateX(${say.x.toFixed(2)}px)`;
+  /* rope: hangs from both ends, pulled down (or up) by the knob */
+  const p=clamp(P.x,-.16,N-1+.16),kx=xAt(p),ky=ry+sag.x,x0=xAt(0)-pad*.35,x1=rw-x0;
+  const kk=clamp(kx,x0+1,x1-1);rope.setAttribute('d',`M${x0},${ry}Q${(x0+kk)/2},${ry+sag.x*.72} ${kk},${ky}Q${(x1+kk)/2},${ry+sag.x*.72} ${x1},${ry}`);
+  const yAt=x=>{const t=x<kk?(x-x0)/(kk-x0):(x1-x)/(x1-kk);return ry+sag.x*(t*t*1+2*t*(1-t)*.72)};
+  ticks.forEach((e,i)=>{const x=xAt(i),dx=x-kx,r=kr*1.28,g=Math.exp(-(dx*dx)/(r*r)),push=Math.sign(dx||1)*g*Math.max(0,kr+15-Math.abs(dx))*.9;
+    e.style.transform=`translate(${(x+push).toFixed(1)}px,${yAt(x).toFixed(1)}px) scale(${(1+.18*Math.exp(-((Math.abs(dx)-kr*1.5)**2)/(kr*kr*.5))).toFixed(3)})`;e.style.opacity=clamp((Math.abs(dx)-kr*.35)/(kr*.5),0,1)});
+  const a=stretch.x;knob.style.transform=`translate(${kx.toFixed(2)}px,${ky.toFixed(2)}px) scale(${(1+a).toFixed(4)},${(1-a*.62).toFixed(4)})`;
+  face.style.transform=`scale(${(pop.x/(1+a)).toFixed(4)},${(pop.x/(1-a*.62)).toFixed(4)}) rotate(${tilt.x.toFixed(2)}deg)`;
+  hint.style.transform=`translate(${(kx+kr+16).toFixed(1)}px,${(ry+20).toFixed(1)}px)`;
+  if(shards.length||bits.dirty){bitsDraw();bits.dirty=shards.length>0}}
+
+/* ---------- input ---------- */
+let sx=0,sy=0,sp=0,hx=[];
+const stop=()=>{if(playing){clearTimeout(playing);playing=0;play.classList.remove('on');play.setAttribute('aria-label','Play through every version')}};
+const used=()=>{hint.style.opacity=0};
+function aim(i){P.k=120;P.c=15;P.to=clamp(i,0,N-1);wake()}
+function down(e){if(e.button||held)return;stop();used();held=true;rail.setPointerCapture(e.pointerId);knob.classList.add('held');const r=rail.getBoundingClientRect(),x=e.clientX-r.left;
+  sx=Math.abs(x-xAt(P.x))<kr*1.2?x-xAt(P.x):0;sy=e.clientY;hx=[];P.k=900;P.c=52;move(e);e.preventDefault()}
+function move(e){if(!held)return;const r=rail.getBoundingClientRect();let p=(e.clientX-r.left-sx-pad)/(rw-pad*2)*(N-1);if(p<0)p=-.35*Math.tanh(-p*.5);if(p>N-1)p=N-1+.35*Math.tanh((p-N+1)*.5);
+  P.to=p;sag.to=9+64*Math.tanh((e.clientY-sy)/110);hx.push([e.timeStamp,p]);if(hx.length>6)hx.shift();wake()}
+function up(){if(!held)return;held=false;knob.classList.remove('held');const a=hx[0],b=hx[hx.length-1];const v=a&&b&&b[0]-a[0]>8?(b[1]-a[1])/(b[0]-a[0])*1000:0;   // a flick carries on
+  aim(Math.round(P.to+clamp(v*.13,-3,3)));sag.to=9}
+rail.addEventListener('pointerdown',down);rail.addEventListener('pointermove',move);rail.addEventListener('pointerup',up);rail.addEventListener('pointercancel',up);rail.addEventListener('lostpointercapture',up);
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const c=Math.round(P.to),m={ArrowRight:c+1,ArrowUp:c+1,ArrowLeft:c-1,ArrowDown:c-1,Home:0,End:N-1}[e.key];if(m===undefined)return;e.preventDefault();stop();used();aim(m)});
+/* swipe the page itself */
+let cs=null;card.addEventListener('pointerdown',e=>cs=[e.clientX,e.clientY]);addEventListener('pointerup',e=>{if(!cs)return;const d=e.clientX-cs[0],u=e.clientY-cs[1];cs=null;if(Math.abs(d)>44&&Math.abs(d)>Math.abs(u)*1.3){stop();used();aim(Math.round(P.to)-Math.sign(d))}});
+let wl=0;addEventListener('wheel',e=>{const n=performance.now(),d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;if(n-wl<420||Math.abs(d)<12)return;wl=n;stop();used();aim(Math.round(P.to)+Math.sign(d))},{passive:true});
+play.addEventListener('click',()=>{if(playing)return stop();used();play.classList.add('on');play.setAttribute('aria-label','Pause');const next=()=>{const c=Math.round(P.to);if(c>=N-1)return stop();aim(c+1);playing=setTimeout(next,1350)};
+  if(Math.round(P.to)>=N-1){aim(0);playing=setTimeout(next,1700)}else{playing=1;next()}});
+addEventListener('resize',measure);
+
+/* ---------- start: dishes drop in, then the rest of the art loads quietly ---------- */
+const from=clamp(V.findIndex(v=>'#'+v.n===location.hash),0,N-1);P.x=P.to=from;if(from)hint.style.opacity=0;measure();go(from,1);zoom.x=zoom.to;
+dishes.forEach(d=>{const[x,y,s]=V[from].at[d.i];d.x.x=x;d.s.x=s;d.el.style.visibility='hidden'});
+loadArt(V[from].art).then(()=>{dishes.forEach((d,i)=>{draw(d);setTimeout(()=>{d.el.style.visibility='';if(!calm){d.y.x=d.y.to-780;d.y.v=900;d.y.k=150;d.y.c=14;d.q.v=-3;setTimeout(()=>{d.q.v+=8},190)}wake()},calm?0:120+(i%3+(i/3|0))*70)});
+  V.reduce((q,v)=>q.then(()=>loadArt(v.art)),Promise.resolve())});
+</script>
+</body>
+</html>
