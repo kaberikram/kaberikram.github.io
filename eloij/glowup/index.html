@@ -165,8 +165,8 @@ function render(v,L,R,off){
 
 /* ---------- magnifiers ---------- */
 const img={};function part(n,w,h){const i=new Image();i.alt='';i.decoding='async';i.src=`art/${n}.webp`;i.style.width=w+'px';i.style.height=h+'px';toolBox.append(i);return img[n]=i}
-part('rail-bar',70,900);part('rail-rod',103,42);part('rail-car',48,105);part('rail-lens',239,260);const armC=document.createElement('canvas');toolBox.append(armC);part('ring-a',280,290);part('ring-b',280,290);part('hand',365,355);part('lens',375,390);
-const tools={hand:{el:[img.hand],R:97},arm:{el:[armC,img['ring-a'],img['ring-b']],R:97},rail:{el:[img['rail-bar'],img['rail-rod'],img['rail-car'],img['rail-lens']],R:107},lens:{el:[img.lens],R:154}};
+part('rail-bar',70,900);part('rod-thin',30,42);part('rod-thick',25,42);part('rod-cap',6,42);part('rod-joint',15,42);part('rail-car',48,105);part('rail-lens',239,260);const armC=document.createElement('canvas');toolBox.append(armC);part('ring-a',280,290);part('ring-b',280,290);part('hand',365,355);part('lens',375,390);
+const tools={hand:{el:[img.hand],R:97},arm:{el:[armC,img['ring-a'],img['ring-b']],R:97},rail:{el:[img['rail-bar'],img['rod-thin'],img['rod-thick'],img['rod-cap'],img['rod-joint'],img['rail-car'],img['rail-lens']],R:107},lens:{el:[img.lens],R:154}};
 for(const t in tools)Object.assign(tools[t],{off:new Spring(700,170,19),on:false});
 const put=(e,x,y,sx)=>{e.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`+(sx?` scaleX(${sx.toFixed(4)})`:'')};
 /* a magnifier that is not in use waits just outside the window, wherever the cursor is */
@@ -176,7 +176,7 @@ function drawTools(v){for(const n in tools){const t=tools[n],o=slide(t),vis=t.of
     if(n==='hand')img.hand.style.transform=`translate3d(${(x-120).toFixed(2)}px,${(y-117).toFixed(2)}px,0) rotate(${sw.toFixed(2)}deg)`;
     else if(n==='lens')put(img.lens,x-160,y-227);
     else if(n==='arm'){const dark=!!v.dark;img['ring-a'].style.visibility=dark?'hidden':'visible';img['ring-b'].style.visibility=dark?'visible':'hidden';put(dark?img['ring-b']:img['ring-a'],x-130,y-122);armC.style.transform=`translate3d(${o.toFixed(2)}px,0,0)`;drawArm(lens.x.x,y,dark)}
-    else{const r=x+109,c=edge-48+o;put(img['rail-bar'],edge-70+o,0);put(img['rail-car'],c,y-52);put(img['rail-rod'],r-.5,y-20,Math.max(.2,(c-r+1)/103));put(img['rail-lens'],x-130,y-122)}}}
+    else{const r=x+109,c=edge-48+o;put(img['rail-bar'],edge-70+o,0);put(img['rail-car'],c,y-52);const T=c-r,j=r+T*.55,Y=y-20;put(img['rod-cap'],r,Y);put(img['rod-thin'],r+5.5,Y,Math.max(.01,(j-r-5)/30));put(img['rod-joint'],j,Y);put(img['rod-thick'],j+14.5,Y,Math.max(.01,(c-j-13.5)/25));put(img['rail-lens'],x-130,y-122)}}}
 
 /* the robot arm, straight from version 5: two links, an elbow that lags a touch, drawn in 2D */
 const ac=armC.getContext('2d');let armKey='';const J={e:null,u:null,spin:0,pa:null,by:null};
